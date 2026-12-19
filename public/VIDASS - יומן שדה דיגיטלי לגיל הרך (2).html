@@ -1,0 +1,696 @@
+
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="VIDASS">
+    <title>VIDASS - יומן שדה דיגיטלי לגיל הרך</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Assistant', system-ui, -apple-system, sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            margin: 0;
+            padding: 14px 12px 90px;
+            overflow-x: hidden;
+        }
+        .wrap { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+        .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 22px; padding: 18px; box-shadow: 0 2px 10px rgba(15,23,42,0.04); }
+        .hero { background: linear-gradient(135deg, #4338ca, #0f766e); color: #fff; border-radius: 24px; padding: 22px; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 0; border-radius: 14px; padding: 11px 16px; font-weight: 700; font-size: 14px; cursor: pointer; text-decoration: none; }
+        .btn-primary { background: linear-gradient(135deg, #4f46e5, #0d9488); color: #fff; }
+        .btn-soft { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+        .btn-green { background: #059669; color: #fff; }
+        .btn-danger { background: #fff; color: #dc2626; border: 1px solid #fecaca; }
+        .btn-glass { background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.28); }
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+        .field { width: 100%; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 11px 13px; font-size: 15px; font-family: inherit; background: #fff; }
+        .entry-card { border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+        .entry-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .entry-actions { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+        .note-box { background: #ffffff; border: 1px dashed #cbd5e1; border-radius: 12px; padding: 10px 12px; font-size: 13px; line-height: 1.5; color: #334155; }
+        @media (min-width: 768px) {
+            body { padding: 24px 20px 100px; }
+            .entry-actions { display: flex; align-items: center; }
+        }
+        @media print {
+            body { background: #fff !important; padding: 0 !important; }
+            .no-print { display: none !important; }
+            .card, .entry-card { box-shadow: none !important; break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <header class="hero">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;">
+                <div style="max-width:640px;">
+                    <div style="font-size:12px;font-weight:700;opacity:0.92;margin-bottom:6px;">
+                        כיתה מעורבת גילאים (1–3) • "מצלמת וידאו" • יומן שדה
+                    </div>
+                    <h1 style="margin:0;font-size:28px;font-weight:800;line-height:1.2;">VIDASS - יומן שדה דיגיטלי לגיל הרך</h1>
+                    <p style="margin:8px 0 0;font-size:15px;opacity:0.95;">
+                        הזיני תיעוד מהשטח — המערכת מציעה קטגוריה ומסמנת ניסוחים לבדיקה ידנית.
+                    </p>
+                </div>
+                <div class="no-print" style="display:flex;flex-wrap:wrap;gap:8px;">
+                    <button onclick="exportBackupJSON()" class="btn btn-glass">גיבוי JSON</button>
+                    <label class="btn btn-glass">
+                        ייבוא JSON
+                        <input type="file" accept=".json" style="display:none;" onchange="importBackupJSON(event)">
+                    </label>
+                    <button onclick="window.print()" class="btn btn-green">הדפס / PDF</button>
+                </div>
+            </div>
+        </header>
+
+        <section class="card no-print" style="display:flex;flex-direction:column;gap:14px;">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #f1f5f9;padding-bottom:12px;">
+                <div>
+                    <h2 style="margin:0;font-size:20px;font-weight:800;">1. הזנת תיעוד חופשי מהשטח</h2>
+                    <div style="font-size:13px;color:#64748b;">נשמר אוטומטית בדפדפן (מומלץ להשתמש בקודים/ראשי תיבות לפרטיות).</div>
+                </div>
+                <button onclick="loadSampleNote()" class="btn btn-soft">טען תצפית בוקר לדוגמה</button>
+            </div>
+
+            <div class="grid-3">
+                <div>
+                    <label style="display:block;font-size:13px;font-weight:700;margin-bottom:4px;">שכבת גיל בכיתה</label>
+                    <select id="age_group" onchange="saveDraftAutosave(); if (hasAnyItems()) renderResults();" class="field">
+                        <option value="infants">תינוקות וזוחלים (3–12 חודשים)</option>
+                        <option value="toddlers">פעוטות צעירים (1–2 שנים)</option>
+                        <option value="older">בוגרים (2–3+ שנים)</option>
+                        <option value="mixed" selected>מעורב גילאים (1–3 שנים)</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="display:block;font-size:13px;font-weight:700;margin-bottom:4px;">תאריך התצפית</label>
+                    <input type="date" id="obs_date" onchange="saveDraftAutosave()" class="field">
+                </div>
+                <div>
+                    <label style="display:block;font-size:13px;font-weight:700;margin-bottom:4px;">שעה / הקשר</label>
+                    <input type="text" id="obs_time" oninput="saveDraftAutosave()" placeholder="10:00–10:30, שירים ומעבר" class="field">
+                </div>
+            </div>
+
+            <div class="grid-3">
+                <div>
+                    <label style="display:block;font-size:13px;font-weight:700;margin-bottom:4px;">הערת צוות 1 (אופציונלי)</label>
+                    <input type="text" id="note_1" oninput="saveDraftAutosave()" placeholder="הבחנה אישית..." class="field">
+                </div>
+                <div>
+                    <label style="display:block;font-size:13px;font-weight:700;margin-bottom:4px;">הערת צוות 2 (אופציונלי)</label>
+                    <input type="text" id="note_2" oninput="saveDraftAutosave()" placeholder="הבחנה אישית..." class="field">
+                </div>
+                <div>
+                    <label style="display:block;font-size:13px;font-weight:700;margin-bottom:4px;">כלי עזר / שקיפות (12.1)</label>
+                    <input type="text" id="ai_disclosure" oninput="saveDraftAutosave()" placeholder="נעזרתי ב-VIDASS לארגון ובדיקת עובדתיות" class="field">
+                </div>
+            </div>
+
+            <section class="note-box" aria-labelledby="media-heading">
+                <h3 id="media-heading" style="margin:0 0 6px;font-size:16px;">צפייה בתמונות ובסרטונים</h3>
+                <p style="margin:0 0 10px;">בחרי קבצים שמותר לך לצפות בהם, ותארי בעצמך מה נראה או נשמע. אין ניתוח אוטומטי של הקבצים.</p>
+                <p style="margin:0 0 10px;">הקבצים זמינים זמנית בדף בלבד, אינם נשמרים בגיבוי ואינם נשלחים לענן. תיאור שתוסיפי ליומן יישמר כטקסט בדפדפן.</p>
+                <label for="media-files" style="font-weight:700;">בחירת תמונות וסרטונים</label>
+                <input id="media-files" type="file" accept="image/*,video/*" multiple class="field" onchange="addMediaFiles(this)">
+                <div id="media-previews" style="display:flex;flex-direction:column;gap:10px;margin-top:10px;"></div>
+            </section>
+
+            <div id="knowledge-review" class="note-box" style="display:none;background:#f8fafc;"></div>
+            <textarea id="raw_input" rows="5" oninput="saveDraftAutosave()" class="field" placeholder="כתבי מה ראית ושמעת..."></textarea>
+
+            <div style="display:flex;flex-wrap:wrap;gap:10px;">
+                <button onclick="organizeAndExplain()" class="btn btn-primary" style="flex:1 1 220px;padding:14px 20px;font-size:16px;">סדר תצפיות</button>
+                <button onclick="clearWorkspace()" class="btn btn-soft">נקה שטח עבודה</button>
+            </div>
+        </section>
+
+        <section id="social-strip" class="card" style="display:none;background:#fffbeb;border-color:#fde68a;">
+            <h3 style="margin:0 0 8px;font-size:17px;font-weight:800;color:#78350f;">תקשורת, שפה ואינטראקציה חברתית שזוהו</h3>
+            <ul id="social-list" style="margin:0;padding-right:20px;font-size:14px;color:#451a03;"></ul>
+        </section>
+
+        <section id="results-wrapper" style="display:none;flex-direction:column;gap:14px;">
+            <div class="no-print" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+                <div><h2 style="margin:0;font-size:21px;font-weight:800;">2. התצפיות</h2><div style="font-size:13px;color:#64748b;">הקטגוריה היא הצעה בלבד — בדקי וערכי לפי הצורך.</div></div>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                    <button onclick="addManualBlankTopicEntry()" class="btn btn-soft">+ הוסף שורה ידנית</button>
+                    <button onclick="saveCurrentObservation()" class="btn btn-green">שמור תצפית לארכיון</button>
+                    <button onclick="copyObservations()" class="btn btn-soft">העתק ל-Docs / Word</button>
+                </div>
+            </div>
+            <div id="topics-container" style="display:flex;flex-direction:column;gap:14px;"></div>
+        </section>
+
+        <section class="card no-print">
+            <h2 style="margin:0 0 12px;font-size:19px;font-weight:800;">ארכיון תצפיות שמורות (<span id="archive-count">0</span>)</h2>
+            <div id="archive-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </section>
+    </div>
+
+    <div id="toast-container" class="no-print" style="position:fixed;bottom:16px;left:16px;right:16px;max-width:380px;z-index:99;display:flex;flex-direction:column;gap:8px;"></div>
+
+    <script src="data/theorists/horowitz.js"></script>
+    <script src="data/theorists/vygotsky.js"></script>
+    <script src="data/theorists/datatheoristspiaget.js"></script>
+    <script src="data/theorists/attachment.js"></script>
+    <script src="data/topics/play.js"></script>
+    <script src="data/topics/motor.js"></script>
+    <script src="data/topics/environment.js"></script>
+    <script src="data/topics/routines.js"></script>
+    <script src="data/rules/camera_check.js"></script>
+    <script src="data/assessments/iters_class_dap.js"></script>
+    <script src="data/knowledge/hebrew_corrections.js"></script>
+    <script src="data/knowledge/education_terms.js"></script>
+    <script src="data/knowledge/interpretations.js"></script>
+    <script>
+        const STORAGE_KEY = 'vidass_field_journal_v1';
+        const CATEGORIES = {
+            sensory: { title: 'ויסות חושי', reason: 'מתאר חוויה חושית; יש לבדוק קשר לוויסות.', keywords: ['מגע', 'מרקם', 'חושי', 'צליל חזק'] },
+            grossMotor: { title: 'מוטוריקה גסה', reason: 'מתייחס לתנועה של הגוף.', keywords: ['רץ', 'רצה', 'ריצה', 'קופץ', 'קפץ', 'זוחל', 'מסתובב', 'סיבוב', 'מטפס', 'הליכה', 'הולך', 'רקע'] },
+            fineMotor: { title: 'מוטוריקה עדינה', reason: 'מתייחס לשימוש בידיים או באצבעות.', keywords: ['אצבע', 'אחיזה', 'מחזיק', 'משחיל', 'מצייר', 'אוחז', 'תופס', 'מניח'] },
+            language: { title: 'תקשורת ושפה', reason: 'מתייחס לאמירה או לתקשורת.', keywords: ['אמר', 'אמרה', 'אומר', 'שואל', 'שאלה', 'מדבר', 'מילה', 'סיפר', 'קראה'] },
+            social: { title: 'אינטראקציה חברתית', reason: 'מתייחס לקשר או לפעילות עם אחרים.', keywords: ['חבר', 'חברה', 'יחד', 'בתור', 'ילדים', 'ילדות', 'שיתף'] },
+            meal: { title: 'ארוחה', reason: 'מתייחס לפעולה בהקשר של ארוחה.', keywords: ['אוכל', 'אכלה', 'אכל', 'ארוחה', 'צלחת', 'כפית', 'בקבוק', 'שתה'] },
+            environment: { title: 'סביבה חינוכית', reason: 'מתייחס למרחב או לסביבה.', keywords: ['סביבה', 'כיתה', 'חצר', 'פינה', 'מדף', 'מרחב'] }
+        };
+        const INTERPRETATION_RULES = (window.VIDASS_DATA?.rules?.cameraCheck?.judgmentWords || [
+            { word: 'אלים', alternative: 'תארי את הפעולה הפיזית הגלויה בלבד.' },
+            { word: 'מבולגן', alternative: 'צייני אילו חפצים היו פזורים ואיך השפיעו על התנועה.' }
+        ]).map(rule => ({ word: rule.word, alt: rule.alternative || rule.alt }));
+        const AGE_LABELS = {
+            infants: 'תינוקות וזוחלים (3–12 חודשים)',
+            toddlers: 'פעוטות צעירים (1–2 שנים)',
+            older: 'בוגרים (2–3+ שנים)',
+            mixed: 'מעורב גילאים (1–3 שנים)'
+        };
+
+        let currentState = { items: emptyItems(), social: [], rawText: '' };
+
+        function emptyItems() {
+            return Object.fromEntries(Object.keys(CATEGORIES).map(key => [key, []]));
+        }
+        function suggestCategory(text) {
+            for (const [key, category] of Object.entries(CATEGORIES)) {
+                const match = category.keywords.find(word => text.includes(word));
+                if (match) return { key, reason: category.reason };
+            }
+            return { key: 'environment', reason: 'נדרשת התאמה ידנית.' };
+        }
+        function normalizeState(state) {
+            const source = state?.items || {};
+            const legacy = ['play', 'motor', 'env'].some(key => key in source);
+            const items = emptyItems();
+            if (!legacy) {
+                Object.keys(items).forEach(key => {
+                    items[key] = (source[key] || []).map(item => ({ ...item, reason: item.reason || '' }));
+                });
+                return { ...state, items, social: state?.social || [] };
+            }
+            const seen = new Set();
+            Object.values(source).forEach(list => {
+                const occurrences = new Map();
+                (list || []).forEach(item => {
+                    const count = (occurrences.get(item.text) || 0) + 1;
+                    occurrences.set(item.text, count);
+                    const identity = JSON.stringify([item.text, count]);
+                    if (seen.has(identity)) return;
+                    seen.add(identity);
+                    const suggestion = suggestCategory(item.text);
+                    items[suggestion.key].push({ ...item, reason: item.reason || suggestion.reason });
+                });
+            });
+            return { ...state, legacyItems: source, items, social: [] };
+        }
+        function wordingFlags(text) {
+            return INTERPRETATION_RULES.filter(rule =>
+                new RegExp(`(^|[^א-תA-Za-z])${escapeRegex(rule.word)}(?=$|[^א-תA-Za-z])`).test(text));
+        }
+        function wordingFlagsHtml(text) {
+            const flags = wordingFlags(text);
+            return flags.length
+                ? `<strong>לבדיקה ידנית:</strong> ${flags.map(flag => `״${escapeHTML(flag.word)}״ — ${escapeHTML(flag.alt)}`).join(' • ')}`
+                : 'לא זוהו מילות בדיקה; עדיין נדרשת בדיקה ידנית.';
+        }
+
+        function hasAnyItems() {
+            return Object.values(currentState.items || {}).some(a => Array.isArray(a) && a.length > 0);
+        }
+        function escapeHTML(str) {
+            return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        }
+        function loadStore() {
+            try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; }
+        }
+        function saveStore(obj) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(obj));
+                return true;
+            } catch {
+                showToast('לא ניתן לשמור את הנתונים בדפדפן.', 'error');
+                return false;
+            }
+        }
+
+        window.onload = function() {
+            const store = loadStore();
+            const draft = store.draft || {};
+            currentState = { items: emptyItems(), social: [], rawText: '' };
+            document.getElementById('results-wrapper').style.display = 'none';
+            document.getElementById('social-strip').style.display = 'none';
+            document.getElementById('age_group').value = draft.ageGroup || 'mixed';
+            document.getElementById('obs_date').value = draft.date || new Date().toISOString().slice(0, 10);
+            document.getElementById('obs_time').value = draft.timeContext || '';
+            document.getElementById('note_1').value = draft.note1 ?? draft.noteViki ?? '';
+            document.getElementById('note_2').value = draft.note2 ?? draft.noteLinoy ?? '';
+            document.getElementById('ai_disclosure').value = draft.aiDisclosure || 'נעזרתי ב-VIDASS לארגון תצפיות ובדיקת עובדתיות; התיעוד והמסקנות נבדקו על ידי.';
+            document.getElementById('raw_input').value = draft.rawText || '';
+            if (draft.currentState?.items) {
+                currentState = normalizeState(draft.currentState);
+                if (hasAnyItems()) renderResults();
+            }
+            renderArchive();
+            if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+                navigator.serviceWorker.register('./sw.js').catch(() => {
+                    showToast('שירות העבודה המקומי לא הופעל בדפדפן.', 'error');
+                });
+            }
+        };
+
+        function saveDraftAutosave() {
+            const store = loadStore();
+            store.draft = {
+                ageGroup: document.getElementById('age_group').value,
+                date: document.getElementById('obs_date').value,
+                timeContext: document.getElementById('obs_time').value,
+                note1: document.getElementById('note_1').value,
+                note2: document.getElementById('note_2').value,
+                aiDisclosure: document.getElementById('ai_disclosure').value,
+                rawText: document.getElementById('raw_input').value,
+                currentState
+            };
+            return saveStore(store);
+        }
+
+        function addMediaFiles(input) {
+            const container = document.getElementById('media-previews');
+            let rejected = false;
+            for (const file of input.files) {
+                const isImage = file.type.startsWith('image/');
+                if (!isImage && !file.type.startsWith('video/')) {
+                    rejected = true;
+                    continue;
+                }
+                const card = document.createElement('div');
+                card.className = 'entry-card';
+                const name = document.createElement('strong');
+                name.textContent = file.name;
+                const media = document.createElement(isImage ? 'img' : 'video');
+                media.style.cssText = 'max-width:100%;max-height:360px;object-fit:contain;align-self:flex-start;';
+                if (isImage) media.alt = 'תמונה לצפייה מקומית';
+                else {
+                    media.controls = true;
+                    media.preload = 'metadata';
+                    media.playsInline = true;
+                }
+                const status = document.createElement('div');
+                status.setAttribute('role', 'status');
+                media.addEventListener('error', () => {
+                    status.textContent = 'לא ניתן להציג את הקובץ בדפדפן. ייתכן שהפורמט אינו נתמך.';
+                });
+                let url;
+                try {
+                    url = URL.createObjectURL(file);
+                } catch {
+                    showToast('לא ניתן לפתוח קובץ לצפייה מקומית.', 'error');
+                    continue;
+                }
+                media.src = url;
+                const label = document.createElement('label');
+                label.textContent = 'מה ראית או שמעת?';
+                const note = document.createElement('textarea');
+                note.className = 'field media-note';
+                note.rows = 2;
+                note.placeholder = 'תארי פעולה שנראתה או דברים שנשמעו, ללא פרטים מזהים.';
+                label.appendChild(note);
+                const actions = document.createElement('div');
+                actions.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;';
+                const add = document.createElement('button');
+                add.type = 'button';
+                add.className = 'btn btn-soft';
+                add.textContent = 'הוסף תיאור ליומן';
+                add.addEventListener('click', () => {
+                    const text = note.value.trim();
+                    if (!text) return showToast('כתבי תיאור לפני הוספתו ליומן.', 'error');
+                    const raw = document.getElementById('raw_input');
+                    const previous = raw.value;
+                    raw.value += (raw.value && !raw.value.endsWith('\n') ? '\n' : '') + text;
+                    if (!saveDraftAutosave()) {
+                        raw.value = previous;
+                        return;
+                    }
+                    note.value = '';
+                    showToast('התיאור נוסף ליומן. לחצי על ״סדר תצפיות״ להמשך.', 'success');
+                });
+                const remove = document.createElement('button');
+                remove.type = 'button';
+                remove.className = 'btn btn-danger';
+                remove.textContent = 'הסר קובץ מהתצוגה';
+                remove.addEventListener('click', () => {
+                    if (note.value.trim() && !window.confirm('התיאור שטרם נוסף ליומן יימחק. להסיר את הקובץ?')) return;
+                    if (!isImage) media.pause();
+                    URL.revokeObjectURL(url);
+                    card.remove();
+                });
+                actions.append(add, remove);
+                card.append(name, media, status, label, actions);
+                container.appendChild(card);
+            }
+            input.value = '';
+            if (rejected) showToast('ניתן לבחור רק קובצי תמונה או וידאו מזוהים.', 'error');
+        }
+
+        function loadSampleNote() {
+            document.getElementById('raw_input').value =
+`ילד הניח קובייה על השולחן.
+ילדה הצביעה על הקובייה ואמרה "כחול".
+שני ילדים גלגלו כדור ביניהם.`;
+            if (saveDraftAutosave()) showToast('נטענה תצפית הבוקר לדוגמה.', 'info');
+        }
+
+        function escapeRegex(value) {
+            return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        }
+
+        function applyHebrewCorrections(text) {
+            const correctionData = window.VIDASS_DATA?.knowledge?.hebrewCorrections;
+            const changes = [];
+            let corrected = text || '';
+
+            (correctionData?.phraseRules || []).forEach(rule => {
+                if (corrected.includes(rule.from) && rule.from !== rule.to) {
+                    corrected = corrected.split(rule.from).join(rule.to);
+                    changes.push({ from: rule.from, to: rule.to, kind: 'ניסוח' });
+                }
+            });
+
+            Object.entries(correctionData?.exact || {}).forEach(([from, to]) => {
+                if (from === to) return;
+                const pattern = new RegExp(`(^|[^א-תA-Za-z])${escapeRegex(from)}(?=$|[^א-תA-Za-z])`, 'g');
+                if (pattern.test(corrected)) {
+                    const count = (corrected.match(pattern) || []).length;
+                    corrected = corrected.replace(pattern, (match) => match.replace(from, to));
+                    changes.push({ from, to, kind: 'כתיב', count });
+                }
+            });
+
+            return { text: corrected, changes };
+        }
+
+        function renderKnowledgeReview(result) {
+            const el = document.getElementById('knowledge-review');
+            const changes = result?.changes || [];
+            if (!changes.length) {
+                el.style.display = 'none';
+                el.innerHTML = '';
+                return;
+            }
+            el.innerHTML = `<strong>תיקוני כתיב/ניסוח שהוחלו — לבדיקה:</strong> ${changes.map(c => `״${escapeHTML(c.from)}״ ← ״${escapeHTML(c.to)}״`).join(' • ')}`;
+            el.style.display = 'block';
+        }
+
+        function organizeAndExplain() {
+            const raw = (document.getElementById('raw_input').value || '').trim();
+            if (!raw) return showToast('נא להקליד או להקליט תיאור תצפית.', 'error');
+            const corrected = applyHebrewCorrections(raw);
+            document.getElementById('raw_input').value = corrected.text;
+            renderKnowledgeReview(corrected);
+            const clauses = corrected.text.split(/[\n\r]+|(?<=[.!?])\s+/).map(s => s.trim()).filter(s => s.length >= 2);
+            currentState = { items: emptyItems(), social: [], rawText: corrected.text, corrections: corrected.changes };
+            let n = 1;
+            clauses.forEach(line => {
+                const suggestion = suggestCategory(line);
+                currentState.items[suggestion.key].push({ id: `i_${Date.now()}_${n++}`, text: line, reason: suggestion.reason });
+            });
+            const saved = saveDraftAutosave();
+            renderResults();
+            if (saved) showToast('התצפיות סודרו. בדקי את הקטגוריות והניסוחים.', 'success');
+        }
+
+        async function copyObservations() {
+            const lines = Object.entries(currentState.items).flatMap(([key, items]) =>
+                items.map(item => `פעולה: ${item.text}\nקטגוריה: ${CATEGORIES[key].title}\nלמה זה מתאים: ${item.reason || ''}`));
+            const text = [
+                `תאריך ושעה: ${document.getElementById('obs_date').value} ${document.getElementById('obs_time').value}`.trim(),
+                `קבוצה: ${AGE_LABELS[document.getElementById('age_group').value] || ''}`,
+                '', lines.join('\n\n'), '',
+                `הערת צוות 1: ${document.getElementById('note_1').value}`,
+                `הערת צוות 2: ${document.getElementById('note_2').value}`,
+                `שקיפות: ${document.getElementById('ai_disclosure').value}`
+            ].join('\n');
+            try {
+                await navigator.clipboard.writeText(text);
+                showToast('התצפיות הועתקו ל-Docs / Word', 'success');
+            } catch {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                document.body.appendChild(ta);
+                try {
+                    ta.select();
+                    if (!document.execCommand('copy')) throw new Error('Copy failed');
+                    showToast('התצפיות הועתקו ל-Docs / Word', 'success');
+                } catch {
+                    showToast('לא ניתן להעתיק את התצפיות בדפדפן.', 'error');
+                } finally {
+                    document.body.removeChild(ta);
+                }
+            }
+        }
+
+        function renderResults() {
+            const wrapper = document.getElementById('results-wrapper');
+            const container = document.getElementById('topics-container');
+            wrapper.style.display = 'flex';
+            document.getElementById('social-strip').style.display = 'none';
+            const html = Object.entries(currentState.items).flatMap(([key, items]) => items.map(item => {
+                const options = Object.entries(CATEGORIES).map(([value, category]) =>
+                    `<option value="${value}"${value === key ? ' selected' : ''}>${escapeHTML(category.title)}</option>`).join('');
+                return `<article class="entry-card" data-category="${key}" data-id="${escapeHTML(item.id)}">
+                    <label>פעולה<textarea rows="2" class="field" oninput="editItemText(this)">${escapeHTML(item.text)}</textarea></label>
+                    <div class="wording-flags" style="font-size:13px;color:#92400e;" role="status">${wordingFlagsHtml(item.text)}</div>
+                    <label>קטגוריה<select class="field" onchange="moveItem(this)">${options}</select></label>
+                    <label>למה זה מתאים<input class="field" value="${escapeHTML(item.reason || '')}" oninput="editItemReason(this)"></label>
+                    <div class="no-print"><button onclick="removeItem(this)" class="btn btn-danger">מחק</button></div>
+                </article>`;
+            })).join('');
+            container.innerHTML = html || '<div class="card">אין רשומות להצגה.</div>';
+        }
+
+        function editItemText(input) {
+            const { category: topicKey, id } = input.closest('.entry-card').dataset;
+            const found = (currentState.items[topicKey] || []).find(i => i.id === id);
+            if (found) {
+                found.text = input.value;
+                if (found.reason === CATEGORIES[topicKey].reason) {
+                    found.reason = 'נדרשת התאמה ידנית.';
+                    input.closest('.entry-card').querySelector('input').value = found.reason;
+                }
+                input.closest('.entry-card').querySelector('.wording-flags').innerHTML = wordingFlagsHtml(input.value);
+                saveDraftAutosave();
+            }
+        }
+        function editItemReason(input) {
+            const { category: topicKey, id } = input.closest('.entry-card').dataset;
+            const found = (currentState.items[topicKey] || []).find(i => i.id === id);
+            if (found) { found.reason = input.value; saveDraftAutosave(); }
+        }
+        function moveItem(input) {
+            const { category: fromTopic, id } = input.closest('.entry-card').dataset;
+            const toTopic = input.value;
+            if (!toTopic || fromTopic === toTopic) return;
+            const list = currentState.items[fromTopic];
+            const idx = list.findIndex(i => i.id === id);
+            if (idx === -1) return;
+            const [item] = list.splice(idx, 1);
+            if (item.reason === CATEGORIES[fromTopic].reason) item.reason = 'נדרשת התאמה ידנית.';
+            currentState.items[toTopic].push(item);
+            saveDraftAutosave(); renderResults();
+        }
+        function removeItem(button) {
+            const { category: topicKey, id } = button.closest('.entry-card').dataset;
+            currentState.items[topicKey] = (currentState.items[topicKey] || []).filter(i => i.id !== id);
+            saveDraftAutosave(); renderResults();
+        }
+        function addManualBlankTopicEntry() {
+            currentState.items.environment.push({ id: `m_${Date.now()}`, text: '', reason: '' });
+            saveDraftAutosave(); renderResults();
+        }
+        function clearWorkspace() {
+            const container = document.getElementById('media-previews');
+            if ([...container.querySelectorAll('.media-note')].some(note => note.value.trim()) &&
+                !window.confirm('תיאורים שטרם נוספו ליומן יימחקו. לנקות את שטח העבודה?')) return;
+            container.querySelectorAll('.entry-card').forEach(card => {
+                const media = card.querySelector('img, video');
+                if (media.tagName === 'VIDEO') media.pause();
+                URL.revokeObjectURL(media.src);
+            });
+            container.replaceChildren();
+            document.getElementById('raw_input').value = '';
+            document.getElementById('knowledge-review').style.display = 'none';
+            currentState = { items: emptyItems(), social: [], rawText: '' };
+            document.getElementById('results-wrapper').style.display = 'none';
+            document.getElementById('social-strip').style.display = 'none';
+            saveDraftAutosave();
+        }
+
+        function getArchive() { return loadStore().archive || []; }
+        function saveCurrentObservation() {
+            if (!hasAnyItems()) return showToast('אין תיעודים לשמירה.', 'error');
+            const store = loadStore();
+            const archive = store.archive || [];
+            archive.unshift({
+                id: `obs_${Date.now()}`,
+                savedAt: new Date().toISOString(),
+                ageGroup: document.getElementById('age_group').value,
+                date: document.getElementById('obs_date').value || new Date().toISOString().slice(0, 10),
+                timeContext: document.getElementById('obs_time').value || '',
+                items: JSON.parse(JSON.stringify(currentState.items)),
+                social: [...currentState.social]
+            });
+            store.archive = archive;
+            if (!saveStore(store)) return;
+            renderArchive();
+            showToast('התצפית נשמרה בארכיון.', 'success');
+        }
+
+        function renderArchive() {
+            const archive = getArchive();
+            document.getElementById('archive-count').textContent = archive.length;
+            const el = document.getElementById('archive-list');
+            if (!archive.length) { el.innerHTML = '<div style="font-size:14px;color:#64748b;">עדיין לא נשמרו תצפיות בארכיון.</div>'; return; }
+            el.innerHTML = archive.map(rec => {
+                const count = Object.values(normalizeState({ items: rec.items || {} }).items).reduce((s, a) => s + a.length, 0);
+                return `
+                    <div class="entry-card">
+                        <div style="font-weight:800;">${escapeHTML(rec.date)} ${rec.timeContext ? '• ' + escapeHTML(rec.timeContext) : ''}</div>
+                        <div style="font-size:13px;color:#64748b;">${escapeHTML(AGE_LABELS[rec.ageGroup] || '')} • ${count} תיעודים</div>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <button onclick="loadArchivedObservation('${rec.id}')" class="btn btn-primary" style="padding:8px 12px;font-size:13px;">טען לעריכה</button>
+                            <button onclick="deleteArchivedObservation('${rec.id}')" class="btn btn-danger" style="padding:8px 12px;font-size:13px;">מחק</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function loadArchivedObservation(id) {
+            const rec = getArchive().find(r => r.id === id);
+            if (!rec) return;
+            document.getElementById('age_group').value = rec.ageGroup || 'mixed';
+            document.getElementById('obs_date').value = rec.date || '';
+            document.getElementById('obs_time').value = rec.timeContext || '';
+            currentState = normalizeState({ items: rec.items || {}, social: rec.social || [], rawText: '' });
+            saveDraftAutosave(); renderResults();
+        }
+
+        function deleteArchivedObservation(id) {
+            const store = loadStore();
+            store.archive = (store.archive || []).filter(r => r.id !== id);
+            saveStore(store); renderArchive();
+        }
+
+        async function exportBackupJSON() {
+            const payload = JSON.stringify({ app: 'VIDASS', exportedAt: new Date().toISOString(), store: loadStore() }, null, 2);
+            const file = new File([payload], `vidass-backup-${new Date().toISOString().slice(0,10)}.json`, { type: 'application/json' });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                try { await navigator.share({ title: 'גיבוי VIDASS', files: [file] }); return; } catch {}
+            }
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(file);
+            a.download = file.name;
+            a.click();
+        }
+
+        function importBackupJSON(e) {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                let incoming;
+                try {
+                    const parsed = JSON.parse(reader.result);
+                    incoming = parsed?.store || parsed;
+                    const validItems = items => items && typeof items === 'object' &&
+                        !Array.isArray(items) && Object.values(items).every(list =>
+                            Array.isArray(list) && list.every(item =>
+                                item && typeof item.id === 'string' && typeof item.text === 'string'));
+                    if (!incoming || typeof incoming !== 'object' || Array.isArray(incoming) ||
+                        (!('archive' in incoming) && !('draft' in incoming) &&
+                            !(parsed.app === 'VIDASS' && parsed.store === incoming && !Object.keys(incoming).length)) ||
+                        (incoming.archive != null && !Array.isArray(incoming.archive)) ||
+                        (incoming.archive || []).some(record => !record || typeof record !== 'object' ||
+                            Array.isArray(record) || (record.items != null && !validItems(record.items)) ||
+                            (record.social != null && !Array.isArray(record.social))) ||
+                        (incoming.draft != null && (typeof incoming.draft !== 'object' || Array.isArray(incoming.draft))) ||
+                        (incoming.draft?.currentState?.items &&
+                            (!validItems(incoming.draft.currentState.items) || !Array.isArray(incoming.draft.currentState.social)))) {
+                        throw new Error('Invalid backup shape');
+                    }
+                } catch {
+                    showToast('קובץ הגיבוי אינו תקין.', 'error');
+                    return;
+                }
+                const current = loadStore();
+                const mergedArchive = [...(current.archive || [])];
+                const existingIds = new Set(mergedArchive.map(item => item.id).filter(Boolean));
+                const recordKey = item => JSON.stringify(item, (key, value) =>
+                    value && typeof value === 'object' && !Array.isArray(value)
+                        ? Object.fromEntries(Object.keys(value).sort().map(name => [name, value[name]]))
+                        : value);
+                const existingKeys = new Set(mergedArchive.filter(item => !item.id).map(recordKey));
+                for (const item of incoming.archive || []) {
+                    if (item.id) {
+                        if (existingIds.has(item.id)) continue;
+                        existingIds.add(item.id);
+                    } else {
+                        const key = recordKey(item);
+                        if (existingKeys.has(key)) continue;
+                        existingKeys.add(key);
+                    }
+                    mergedArchive.push(item);
+                }
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                        archive: mergedArchive,
+                        draft: incoming.draft || current.draft
+                    }));
+                } catch {
+                    showToast('לא ניתן לשמור את הגיבוי בדפדפן.', 'error');
+                    return;
+                }
+                window.onload();
+                showToast('הגיבוי יובא בהצלחה.', 'success');
+            };
+            reader.onerror = () => showToast('לא ניתן לקרוא את קובץ הגיבוי.', 'error');
+            reader.readAsText(file);
+            e.target.value = '';
+        }
+
+        function showToast(msg, type = 'info') {
+            const c = document.getElementById('toast-container');
+            const bg = type === 'success' ? '#047857' : type === 'error' ? '#be123c' : '#1e293b';
+            const d = document.createElement('div');
+            d.style.cssText = `background:${bg};color:#fff;padding:12px 16px;border-radius:14px;font-weight:700;font-size:14px;box-shadow:0 8px 20px rgba(0,0,0,0.18);`;
+            d.textContent = msg;
+            c.appendChild(d);
+            setTimeout(() => d.remove(), 3000);
+        }
+    </script>
+</body>
+</html>

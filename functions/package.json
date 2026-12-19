@@ -1,0 +1,25 @@
+{
+  "name": "vidass-firebase-functions",
+  "private": true,
+  "main": "index.js",
+  "engines": {
+    "node": "22"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "prepare-knowledge": "node prepare-knowledge.js",
+    "preserve": "npm run prepare-knowledge",
+    "serve": "firebase emulators:start --only functions",
+    "deploy": "firebase deploy --only functions",
+    "pretest": "npm run prepare-knowledge",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@google/generative-ai": "^0.21.0",
+    "firebase-admin": "^13.0.2",
+    "firebase-functions": "^6.1.1"
+  },
+  "devDependencies": {
+    "eslint": "^9.17.0"
+  }
+}
