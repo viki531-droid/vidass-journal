@@ -1,12 +1,1719 @@
+
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta http-equiv="refresh" content="0;url=./VIDASS%20-%20%D7%99%D7%95%D7%9E%D7%9F%20%D7%A9%D7%93%D7%94%20%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99%20%D7%9C%D7%92%D7%99%D7%9C%20%D7%94%D7%A8%D7%9A%20%282%29.html">
-    <title>VIDASS - יומן שדה</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="VIDASS">
+    <title>VIDASS - יומן שדה דיגיטלי לגיל הרך</title>
+    <link rel="manifest" href="./manifest.json">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Assistant', system-ui, -apple-system, sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            margin: 0;
+            padding: 14px 12px 90px;
+            overflow-x: hidden;
+        }
+        .wrap { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+        .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 22px; padding: 18px; box-shadow: 0 2px 10px rgba(15,23,42,0.04); }
+        .hero { background: linear-gradient(135deg, #4338ca, #0f766e); color: #fff; border-radius: 24px; padding: 22px; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 0; border-radius: 14px; padding: 11px 16px; font-weight: 700; font-size: 14px; cursor: pointer; text-decoration: none; }
+        .btn-primary { background: linear-gradient(135deg, #4f46e5, #0d9488); color: #fff; }
+        .btn-soft { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+        .btn-green { background: #059669; color: #fff; }
+        .btn-danger { background: #fff; color: #dc2626; border: 1px solid #fecaca; }
+        .btn-glass { background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.28); }
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+        .field { width: 100%; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 11px 13px; font-size: 15px; font-family: inherit; background: #fff; }
+        .entry-card { border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+        .entry-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .entry-actions { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+        .note-box { background: #ffffff; border: 1px dashed #cbd5e1; border-radius: 12px; padding: 10px 12px; font-size: 13px; line-height: 1.5; color: #334155; }
+        #top-bar { position: sticky; top: 0; z-index: 100; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px; margin: -14px -12px 18px; background: #143642; color: white; }
+        #top-bar button { min-height: 44px; }
+        #top-bar .active { background: #0f766e; color: white; }
+        #gate { position: fixed; inset: 0; z-index: 1000; overflow: auto; display: flex; justify-content: center; align-items: center; padding: 16px; background: #143642; }
+        #gate[hidden], [hidden] { display: none !important; }
+        .gate-card { width: min(100%, 480px); background: white; color: #143642; border-radius: 18px; padding: 22px; }
+        .gate-card label { display: block; margin-top: 10px; font-weight: 700; }
+        .gate-card button { margin-top: 10px; }
+        #gate-message { color: #b91c1c; min-height: 1.5em; }
+        #slides-view { max-width: 1280px; margin: auto; }
+        #slides-nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+        #slide-holder { overflow: hidden; }
+        .slide { display: none; width: 1280px; height: 720px; padding: 48px 64px; background: white; color: #143642; overflow: hidden; flex-direction: column; }
+        .slide.active { display: flex; }
+        .slide h2 { font-size: 36px; color: #0f766e; margin: 0 0 18px; }
+        .slide-content { font-size: 24px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+        .slide-footer { margin-top: auto; border-top: 2px solid #d97706; padding-top: 10px; font-size: 16px; }
+        .slide img { max-width: 650px; max-height: 420px; object-fit: contain; }
+        [contenteditable="true"]:empty::before { content: attr(data-placeholder); color: #64748b; }
+        @media (min-width: 768px) {
+            body { padding: 24px 20px 100px; }
+            .entry-actions { display: flex; align-items: center; }
+            #top-bar { margin: -24px -20px 18px; }
+        }
+        @media print {
+            body { background: #fff !important; padding: 0 !important; }
+            .no-print { display: none !important; }
+            .card, .entry-card { box-shadow: none !important; break-inside: avoid; }
+            body.print-slides .wrap { display: none !important; }
+            body.print-slides #slides-view { display: block !important; max-width: none; }
+            body.print-slides #slide-holder { overflow: visible; }
+            body.print-slides .slide { display: flex !important; width: 297mm !important; height: 210mm !important; zoom: 1 !important; padding: 14mm 18mm; break-after: page; page-break-after: always; }
+            body.print-slides .slide:last-child { break-after: auto; page-break-after: auto; }
+            @page { size: A4 landscape; margin: 0; }
+        }
+    </style>
 </head>
 <body>
-    <a href="./VIDASS%20-%20%D7%99%D7%95%D7%9E%D7%9F%20%D7%A9%D7%93%D7%94%20%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99%20%D7%9C%D7%92%D7%99%D7%9C%20%D7%94%D7%A8%D7%9A%20%282%29.html">פתיחת יומן השדה</a>
+    <!-- A local screen gate only: public GitHub Pages cannot protect localStorage or authenticate on a server. -->
+    <div id="gate">
+        <div class="gate-card">
+            <h2>מבית VIDASS — כניסה מקומית</h2>
+            <p>זוהי שכבת סף מקומית בלבד במכשיר זה, לא אבטחת שרת או הצפנת הנתונים. גיבוי JSON אינו מוצפן.</p>
+            <div id="setup-fields">
+                <h3>הקמה ראשונית</h3>
+                <label>שם <input id="profile-name" class="field" autocomplete="name"></label>
+                <label>תפקיד <input id="profile-role" class="field"></label>
+                <label>מוסד / קורס <input id="profile-institution" class="field"></label>
+                <label>קוד PIN חדש (4–12 ספרות) <input id="new-pin" class="field" type="password" inputmode="numeric" autocomplete="new-password"></label>
+                <label>אימות קוד <input id="confirm-pin" class="field" type="password" inputmode="numeric" autocomplete="new-password"></label>
+                <button class="btn btn-primary" type="button" onclick="setupProfile()">שמירת פרופיל וכניסה</button>
+            </div>
+            <div id="login-fields" hidden>
+                <label>קוד גישה <input id="login-pin" class="field" type="password" inputmode="numeric" autocomplete="current-password"></label>
+                <button class="btn btn-primary" type="button" onclick="unlockPin()">כניסה בקוד</button>
+                <button id="passkey-login" class="btn btn-soft" type="button" onclick="unlockPasskey()">כניסה בטביעת אצבע / Passkey</button>
+                <button class="btn btn-danger" type="button" onclick="resetProfile()">איפוס פרופיל מקומי</button>
+            </div>
+            <p id="gate-message" role="status"></p>
+        </div>
+    </div>
+    <nav id="top-bar" class="no-print" aria-label="ניווט ראשי">
+        <strong>מבית VIDASS</strong>
+        <button id="tab-app" class="btn active" type="button" onclick="switchView('app')">יומן והזנה</button>
+        <button id="tab-slides" class="btn btn-soft" type="button" onclick="switchView('slides')">מצגת ושקופיות (PDF)</button>
+        <button class="btn btn-soft" type="button" onclick="editProfile()">עריכת פרופיל</button>
+        <button class="btn btn-soft" type="button" onclick="registerPasskey()">הגדרת טביעת אצבע / Passkey</button>
+        <button class="btn btn-soft" type="button" onclick="lockDevice()">נעל מכשיר</button>
+    </nav>
+    <div class="wrap">
+        <header class="hero">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;">
+                <div style="max-width:640px;">
+                    <div style="font-size:12px;font-weight:700;opacity:0.92;margin-bottom:6px;">
+                        כיתה מעורבת גילאים (1–3) • "מצלמת וידאו" • יומן שדה
+                    </div>
+                    <h1 style="margin:0;font-size:28px;font-weight:800;line-height:1.2;">VIDASS - יומן שדה דיגיטלי לגיל הרך</h1>
+                    <p style="margin:8px 0 0;font-size:15px;opacity:0.95;">
+                        הזיני תיעוד מהשטח — המערכת מציעה קטגוריה ומסמנת ניסוחים לבדיקה ידנית.
+                    </p>
+                </div>
+                <div class="no-print" style="display:flex;flex-wrap:wrap;gap:8px;">
+                    <button onclick="exportBackupJSON()" class="btn btn-glass">גיבוי JSON</button>
+                    <label class="btn btn-glass">
+                        ייבוא JSON
+                        <input type="file" accept=".json" style="display:none;" onchange="importBackupJSON(event)">
+                    </label>
+                    <button onclick="window.print()" class="btn btn-green">הדפס / PDF</button>
+                </div>
+            </div>
+        </header>
+
+        <section class="card no-print" style="display:flex;flex-direction:column;gap:14px;">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #f1f5f9;padding-bottom:12px;">
+                <div>
+                    <h2 style="margin:0;font-size:20px;font-weight:800;">1. הזנת תיעוד חופשי מהשטח</h2>
+                    <div style="font-size:13px;color:#64748b;">נשמר אוטומטית בדפדפן (מומלץ להשתמש בקודים/ראשי תיבות לפרטיות).</div>
+                </div>
+                <button onclick="loadSampleNote()" class="btn btn-soft">טען תצפית בוקר לדוגמה</button>
+            </div>
+
+            <div class="grid-3">
+                <div>
+                    <label style="display:block;font-size:13px;font-weight:700;margin-bottom:4px;">שכבת גיל בכיתה</label>
+                    <select id="age_group" onchange="saveDraftAutosave(); if (hasAnyItems()) renderResults();" class="field">
+                        <option value="infants">תינוקות וזוחלים (3–12 חודשים)</option>
+                        <option value="toddlers">פעוטות צעירים (1–2 שנים)</option>
+                        <option value="older">בוגרים (2–3+ שנים)</option>
+                        <option value="mixed" selected>מעורב גילאים (1–3 שנים)</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="display:block;font-size:13px;font-weight:700;margin-bottom:4px;">תאריך התצפית</label>
+                    <input type="date" id="obs_date" onchange="saveDraftAutosave()" class="field">
+                </div>
+                <div>
+                    <label style="display:block;font-size:13px;font-weight:700;margin-bottom:4px;">שעה / הקשר</label>
+                    <input type="text" id="obs_time" oninput="saveDraftAutosave()" placeholder="10:00–10:30, שירים ומעבר" class="field">
+                </div>
+            </div>
+
+            <div class="grid-3">
+                <div>
+                    <label style="display:block;font-size:13px;font-weight:700;margin-bottom:4px;">הערת צוות 1 (אופציונלי)</label>
+                    <input type="text" id="note_1" oninput="saveDraftAutosave()" placeholder="הבחנה אישית..." class="field">
+                </div>
+                <div>
+                    <label style="display:block;font-size:13px;font-weight:700;margin-bottom:4px;">הערת צוות 2 (אופציונלי)</label>
+                    <input type="text" id="note_2" oninput="saveDraftAutosave()" placeholder="הבחנה אישית..." class="field">
+                </div>
+                <div>
+                    <label style="display:block;font-size:13px;font-weight:700;margin-bottom:4px;">כלי עזר / שקיפות (12.1)</label>
+                    <input type="text" id="ai_disclosure" oninput="saveDraftAutosave()" placeholder="נעזרתי ב-VIDASS לארגון ובדיקת עובדתיות" class="field">
+                </div>
+            </div>
+
+            <section class="note-box" aria-labelledby="media-heading">
+                <h3 id="media-heading" style="margin:0 0 6px;font-size:16px;">צפייה בתמונות ובסרטונים</h3>
+                <p style="margin:0 0 10px;">בחרי קבצים שמותר לך לצפות בהם, ותארי בעצמך מה נראה או נשמע. אין ניתוח אוטומטי של הקבצים.</p>
+                <p style="margin:0 0 10px;">הקבצים זמינים זמנית בדף בלבד, אינם נשמרים בגיבוי ואינם נשלחים לענן. תיאור שתוסיפי ליומן יישמר כטקסט בדפדפן.</p>
+                <label for="media-files" style="font-weight:700;">בחירת תמונות וסרטונים</label>
+                <input id="media-files" type="file" accept="image/*,video/*" multiple class="field" onchange="addMediaFiles(this)">
+                <div id="media-previews" style="display:flex;flex-direction:column;gap:10px;margin-top:10px;"></div>
+            </section>
+
+            <div id="knowledge-review" class="note-box" style="display:none;background:#f8fafc;"></div>
+            <textarea id="raw_input" rows="5" oninput="saveDraftAutosave()" class="field" placeholder="כתבי מה ראית ושמעת..."></textarea>
+            <div id="camera-check" class="note-box" role="status">בדיקת מצלמת וידאו: ממתינה לתיעוד.</div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:10px;">
+                <button onclick="organizeAndExplain()" class="btn btn-primary" style="flex:1 1 220px;padding:14px 20px;font-size:16px;">סדר תצפיות</button>
+                <button id="voice-button" type="button" onclick="toggleVoice()" class="btn btn-soft">הקלטה בעברית</button>
+                <button onclick="clearWorkspace()" class="btn btn-soft">נקה שטח עבודה</button>
+            </div>
+            <p>זיהוי דיבור עשוי להישלח לשירות הדפדפן; השתמשי בו רק בהתאם לאישור המוסד וללא פרטים מזהים.</p>
+        </section>
+
+        <section id="social-strip" class="card" style="display:none;background:#fffbeb;border-color:#fde68a;">
+            <h3 style="margin:0 0 8px;font-size:17px;font-weight:800;color:#78350f;">תקשורת, שפה ואינטראקציה חברתית שזוהו</h3>
+            <ul id="social-list" style="margin:0;padding-right:20px;font-size:14px;color:#451a03;"></ul>
+        </section>
+
+        <section id="results-wrapper" style="display:none;flex-direction:column;gap:14px;">
+            <div class="no-print" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+                <div><h2 style="margin:0;font-size:21px;font-weight:800;">2. התצפיות</h2><div style="font-size:13px;color:#64748b;">הקטגוריה היא הצעה בלבד — בדקי וערכי לפי הצורך.</div></div>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                    <button onclick="addManualBlankTopicEntry()" class="btn btn-soft">+ הוסף שורה ידנית</button>
+                    <button onclick="saveCurrentObservation()" class="btn btn-green">שמור תצפית לארכיון</button>
+                    <button onclick="copyObservations()" class="btn btn-soft">העתק ל-Docs / Word</button>
+                </div>
+            </div>
+            <div id="topics-container" style="display:flex;flex-direction:column;gap:14px;"></div>
+        </section>
+
+        <section class="card no-print">
+            <h2 style="margin:0 0 12px;font-size:19px;font-weight:800;">ארכיון תצפיות שמורות (<span id="archive-count">0</span>)</h2>
+            <div id="archive-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </section>
+    </div>
+
+    <section id="slides-view" hidden>
+        <div id="slides-nav" class="no-print">
+            <button type="button" class="btn btn-soft" onclick="changeSlide(-1)">הקודם</button>
+            <span id="slide-counter"></span>
+            <button type="button" class="btn btn-soft" onclick="changeSlide(1)">הבא</button>
+            <button type="button" class="btn btn-primary" onclick="printSlides()">ייצוא כל השקופיות ל-PDF</button>
+        </div>
+        <div class="note-box no-print">
+            <label for="environment-photo">תמונת סביבה ללא ילדים בלבד, לפי בחירה מפורשת:</label>
+            <input id="environment-photo" type="file" accept="image/*" class="field">
+            <label><input id="environment-confirm" type="checkbox"> אני מאשרת שהתמונה אינה כוללת ילדים או פרטים מזהים ומותרת להצגה.</label>
+            <button type="button" class="btn btn-soft" onclick="setEnvironmentPhoto()">הוספה למצגת</button>
+            <button type="button" class="btn btn-soft" onclick="removeEnvironmentPhoto()">הסרת התמונה</button>
+            <p>האישור באחריותך; אין זיהוי אוטומטי של ילדים. התמונה זמנית ואינה נכללת בגיבוי JSON.</p>
+        </div>
+        <div id="slide-holder">
+            <article class="slide active">
+                <h2>יומן שדה דיגיטלי לגיל הרך</h2>
+                <p class="slide-content" id="slide-meta"></p>
+                <p contenteditable="true" data-placeholder="מגישות (למילוי ידני)" aria-label="מגישות" class="slide-content"></p>
+                <p contenteditable="true" data-placeholder="מוסד / קורס (למילוי ידני)" aria-label="מוסד או קורס" class="slide-content"></p>
+                <div class="slide-footer">מבית VIDASS</div>
+            </article>
+            <div id="dynamic-slides"></div>
+        </div>
+    </section>
+    <div id="toast-container" class="no-print" style="position:fixed;bottom:16px;left:16px;right:16px;max-width:380px;z-index:99;display:flex;flex-direction:column;gap:8px;"></div>
+
+    <script>
+window.VIDASS_DATA = window.VIDASS_DATA || {};
+window.VIDASS_DATA.theorists = window.VIDASS_DATA.theorists || {};
+
+window.VIDASS_DATA.theorists.horowitz = {
+  id: "horowitz",
+  name: "פרופ' ציפי הורוביץ־קראוס",
+  domain: "מחקר התפתחות שפה וקריאה, תפקודים ניהוליים ואינטראקציה בזמן קריאה משותפת",
+  source: "Technion Human MRI. Prof. Tzipi Horowitz-Kraus. https://techmrc.technion.ac.il/staff/prof-tzipi-horowitz-kraus/",
+  ageRelevance: {
+    infants: "בתכנון מפגשי ספר יש להתאים את משך הפעילות ואת דרך ההשתתפות לאיתותי הילד; אין להסיק מתצפית על פעילות מוחית.",
+    toddlers: "אפשר להציע ספרים ולתעד מחוות, מילים וחילופי תורות לפי עניין הילד; זו הצעה חינוכית ולא תוצאת מחקר מסוים.",
+    older: "אפשר להתבונן בשיחה סביב תמונות וביוזמות לספר; תצפית אינה בדיקת יכולת קריאה.",
+    mixed: "בקבוצת 1–3 ניתן לאפשר השתתפות דרך מבט, הצבעה, קול או מילים, ללא דרישה אחידה."
+  },
+  coreConcepts: [
+    {
+      term: "שפה וקריאה",
+      summary: "מחקריה עוסקים בין היתר בתהליכי רכישת שפה וקריאה ובמעורבות תפקודים ניהוליים."
+    },
+    {
+      term: "קריאה משותפת והקשר סביבתי",
+      summary: "תחומי מחקרה כוללים אינטראקציה בין הורה לילד בזמן קריאה משותפת וחשיפה לחומרי אוריינות."
+    }
+  ],
+  focusAreas: [
+    {
+      trigger: "shared_reading",
+      keywords: ["ספר", "סיפור", "תמונה", "קריאה"],
+      explanation: "אפשר לתעד את ההשתתפות סביב ספר ולשאול אילו הזדמנויות לתקשורת נוצרו, בלי להסיק מסקנות מוחיות או אבחנתיות.",
+      cameraCheck: "תעדי את המחוות, המילים והפעולות שנראו או נשמעו.",
+      scaffolding: "אפשרי בחירה בספר והגיבי ליוזמות הילד בקצב שמתאים לו."
+    }
+  ],
+  exportNote: "תיאור תחומי המחקר מבוסס על דף הטכניון; ההצעות החינוכיות הן כלליות ואינן ממצא מאובחן."
+};
+
+</script>
+    <script>
+window.VIDASS_DATA = window.VIDASS_DATA || {};
+window.VIDASS_DATA.theorists = window.VIDASS_DATA.theorists || {};
+
+window.VIDASS_DATA.theorists.vygotsky = {
+  id: "vygotsky",
+  name: "לב ויגוצקי",
+  domain: "התפתחות סוציו-קוגניטיבית, אזור התפתחות מקורב (ZPD), שפה ופיגומים",
+  ageRelevance: {
+    infants: "קורגולציה ואינטראקציה ראשונית: תגובה רגישה של מבוגר שמקשרת פעולה, מבט וצליל למשמעות חברתית.",
+    toddlers: "שפה מתהווה ופיגומים קצרים: שיקוף מילים, תורות קצרות סביב חפצים והתאמת סיוע מינימלי.",
+    older: "דיבור מכוון-עצמי ומשחק תפקידים: שימוש בשפה לתכנון פעולה, שאלות ומשא ומתן עם עמיתים.",
+    mixed: "קבוצה מעורבת (1–3): למידת עמיתים וחיקוי פועלים הדדית — בוגרים עשויים לשמש מודל שפתי/תנועתי, וצעירים מרוויחים מפיגומים מותאמים בלי להכביד עליהם."
+  },
+  coreConcepts: [
+    {
+      term: "אזור התפתחות מקורב (ZPD)",
+      summary: "הפער בין מה שילד מצליח לבצע לבד לבין מה שביכולתו לבצע בעזרת תיווך מותאם של מבוגר או עמית."
+    },
+    {
+      term: "פיגומים (Scaffolding)",
+      summary: "תמיכה זמנית ומדויקת (רמז, מילה, ארגון מרחב) שמצטמצמת ככל שהילד מתבסס בפעולה."
+    },
+    {
+      term: "דיבור מכוון-עצמי (Private Speech)",
+      summary: "דיבור בקול או חצי-קול שמלווה פעולה, מווסת קשב ומסייע בפתרון בעיה."
+    },
+    {
+      term: "הפנמה (Internalization)",
+      summary: "מעבר מאינטראקציה חברתית וחפץ משותף אל וויסות ומושגים פנימיים."
+    }
+  ],
+  focusAreas: [
+    {
+      trigger: "peer_interaction",
+      keywords: ["חבר", "לקח", "קיבל", "שיתף", "תור"],
+      explanation: "משא ומתן לא-מילולי או מילולי סביב חפץ משותף מדגים תיווך חברתי פעיל ורכישת תורות בתוך הקבוצה.",
+      cameraCheck: "תעדי מי יזם, מה הועבר, אילו מחוות/מילים הופיעו ומה הייתה התוצאה — בלי לשפוט 'אנוכיות' או 'נדיבות'.",
+      scaffolding: "הימנעי מהתערבות מיידית אם אין סיכון; תמכי במילים קצרות שמחברות בין הצדדים."
+    },
+    {
+      trigger: "language_and_questions",
+      keywords: ["אמר", "אמרה", "שואל", "מדבר", "שיר", "שירים", "צפרדע"],
+      explanation: "שפה ושאלות בזמן פעילות משותפת משמשות כלי לוויסות קשב ולהרחבת משמעות (מדיבור חיצוני לדיבור מכוון-עצמי).",
+      cameraCheck: "צייני משפטים או מילים שנאמרו בפועל והקשר הפעולה, בלי לפרש 'רמת אינטליגנציה'.",
+      scaffolding: "הרחיבי משפט אחד של הילד והשאירי מקום לתגובה שלו."
+    },
+    {
+      trigger: "transition_mediation",
+      keywords: ["לא רוצה", "יוצאים", "חצר", "גננת", "מטפלת", "מעבר"],
+      explanation: "תיווך מילולי וסביבתי במעבר מסייע לגשר על הפער בין הרצון להישאר במשחק לבין דרישת המסגרת.",
+      cameraCheck: "רשמי את האמירה המדויקת של הצוות והילד, ואת השינוי שנצפה בפועל.",
+      scaffolding: "שלבי עוגן מוחשי או משפט מקדים קצר שמאפשר התארגנות."
+    }
+  ],
+  exportNote: "בהתאם לגישת ויגוצקי, התיעוד מבחין בין האינטראקציה והתיווך שנצפו לבין רמת ההפנמה המשוערת."
+};
+
+</script>
+    <script>
+window.VIDASS_DATA = window.VIDASS_DATA || {};
+window.VIDASS_DATA.theorists = window.VIDASS_DATA.theorists || {};
+
+window.VIDASS_DATA.theorists.piaget = {
+  id: "piaget",
+  name: "ז'אן פיאז'ה",
+  domain: "התפתחות קוגניטיבית, סכמות ומשחק סימבולי",
+  ageRelevance: {
+    infants: "שלב סנסומוטורי מוקדם: קביעות האובייקט, סיבה ותוצאה ותיאום עין-יד/פה.",
+    toddlers: "מעבר מסנסומוטורי לקדם-אופרציונלי: חיקוי דחוי, ניסוי וטעייה והתחלת ייצוג מנטלי.",
+    older: "קדם-אופרציונלי: משחק סימבולי מפותח, ריכוזיות (Centration) ושימוש בשפה לתיאור פעולות.",
+    mixed: "קבוצה מעורבת (1–3): תינוקות ופעוטות צעירים חוקרים סכמות גוף וחפץ, בעוד בוגרים בונים ייצוגים מורכבים יותר — חשוב לא לכפות רמת משחק אחידה."
+  },
+  coreConcepts: [
+    {
+      term: "הטמעה (Assimilation)",
+      summary: "קליטת חוויה או חפץ חדש לתוך סכמה קיימת (למשל הפעלת סכמת 'סיבוב' או 'כיסוי' על חפץ חדש)."
+    },
+    {
+      term: "שיכון / התאמה (Accommodation)",
+      summary: "שינוי הסכמה הקיימת כשהמציאות מתנגדת לה (התאמת אחיזה, כוח או כיוון)."
+    },
+    {
+      term: "שיווי משקל (Equilibration)",
+      summary: "האיזון הדינמי בין הטמעה לשיכון שמניע למידה פעילה."
+    },
+    {
+      term: "משחק סימבולי",
+      summary: "שימוש בחפץ אחד כייצוג של חפץ או מצב אחר (למשל סיר/תיק בהקשר דמיוני)."
+    }
+  ],
+  focusAreas: [
+    {
+      trigger: "symbolic_play",
+      keywords: ["סיר", "תיק", "ממתקים", "בובה", "אוטובוס", "מנהרה", "אופנוע", "ראש"],
+      explanation: "הפעולה מעידה על בניית ייצוג מנטלי והטמעת חפצים יומיומיים בתוך משחק סמלי — לא בהכרח על הבנה מילולית בוגרת של התפקיד.",
+      cameraCheck: "תעדי מה הונח על מה, איך הוחזק ומה נאמר — בלי לייחס 'הבנה עמוקה' או כוונה נסתרת.",
+      scaffolding: "השאירי חפצים פתוחים וזמינים, ושקפי במילים קצרות את הקשר שנוצר."
+    },
+    {
+      trigger: "sensorimotor_exploration",
+      keywords: ["מסתובב", "סיבובים", "רקע", "רגליים", "ידיים", "שופך", "מניח", "קופץ"],
+      explanation: "חקירה סנסומוטורית של סיבה ותוצאה (תנועה ← אפקט/צליל/אור) ואיזון סכמות תנועה.",
+      cameraCheck: "צייני תנוחה, אחיזה ורצף פעולות; הימנעי מתוויות אבחנתיות.",
+      scaffolding: "אפשרי חזרה בטוחה על הסכמה והציעי וריאציה אחת קטנה כשנראה מיצוי."
+    },
+    {
+      trigger: "centration_transition",
+      keywords: ["לא רוצה", "יוצאים", "חצר", "מעבר"],
+      explanation: "ריכוזיות (Centration) בפעולה הנוכחית מקשה לעיתים על מעבר מיידי ליעד חדש שדורש ארגון מחדש של הסכמה.",
+      cameraCheck: "רשמי את האות המוקדם, את ההנחיה שניתנה ואת השינוי הנצפה בדקות שאחרי.",
+      scaffolding: "תני התראה מקדימה וחברי את המעבר לחפץ או פעולה מוכרת."
+    }
+  ],
+  exportNote: "בהתאם לגישת פיאז'ה, התיעוד מפריד בין סכמת הפעולה הנצפית לבין פרשנות קוגניטיבית."
+};
+
+</script>
+    <script>
+window.VIDASS_DATA = window.VIDASS_DATA || {};
+window.VIDASS_DATA.theorists = window.VIDASS_DATA.theorists || {};
+
+window.VIDASS_DATA.theorists.attachment = {
+  id: "attachment",
+  name: "תאוריית ההיקשרות",
+  domain: "ביטחון רגשי, ויסות רגשי וקורגולציה",
+  figures: ["ג'ון בולבי", "מרי איינסוורת'", "אגנש פיקלר"],
+  ageRelevance: {
+    infants: "דמות מטפלת מוכרת יכולה לזהות איתותי מבט, קול ותנועה ולהגיב אליהם ברגישות.",
+    toddlers: "מבוגר מוכר וזמין יכול לתמוך בחקירה ובפרידה; יש להתבונן בדרכי הפנייה השונות של הילד.",
+    older: "נוכחות צפויה של מבוגר יכולה לתמוך בחקר, בקשר עם עמיתים ובהתמודדות עם תסכול.",
+    mixed: "בכיתה מעורבת 1–3, חשוב לאפשר לילדים דרכים שונות לפנות למבוגר מוכר ולחזור לפעילות בקצב שלהם."
+  },
+  coreConcepts: [
+    {
+      term: "בסיס בטוח",
+      summary: "נוכחות מטפלת צפויה וזמינה המאפשרת לילד לחקור ולפנות לתמיכה לפי הצורך."
+    },
+    {
+      term: "קורגולציה",
+      summary: "תמיכה הדדית שבה המבוגר מתאים את תגובתו לאיתותי הילד ומסייע לו בוויסות."
+    },
+    {
+      term: "רגישות התנהגותית",
+      summary: "זיהוי ומענה מותאם לאותות — קוליים, גופניים, חזותיים או ההתנהגותיים — בשילוב עם הקשר."
+    },
+    {
+      term: "התמדה ובחינת הבסיס",
+      summary: "ילד עשוי לחקור, להתבונן על המטפלת ולחזור אליה לפני פעולה נוספת; זו אינה בהכרח תלות יתר."
+    }
+  ],
+  focusAreas: [
+    {
+      trigger: "separation",
+      keywords: ["פרידה", "בוכה", "לא רוצה להיכנס", "חיפש", "אמא", "אבא", "הורה"],
+      explanation: "בכי או חיפוש דמות מוכרת בפרידה עשויים להיות איתותי היקשרות רגילים; יש לתעד משך, מלווה ואיתותי חזרה לרוגע.",
+      cameraCheck: "תעדי מי היה נוכח, מה נאמר, איזה מבט/מחווה נצפתה ואיך הילד חזר לפעולה — בלי לשפוט 'היקשרות לקויה'.",
+      scaffolding: "שגרת פרידה קצרה, עקבית ובלתי מפתיעה; העברה לדמות קבועה והצגת עוגן ברור."
+    },
+    {
+      trigger: "co_regulation",
+      keywords: ["בכי", "כעס", "שקט", "נשמתי", "חיבוק", "מבט", "נרגע"],
+      explanation: "ויסות משותף מתרחש כאשר מבוגר מתאם קצב, קול ומרחק לפעולה הרגשית של הילד ומצמצם את המתח בהדרגה.",
+      cameraCheck: "תעדי את קצב הדיבור, המרחק, המגע רק אם הילד הסכים לכך והתשובה שנצפתה.",
+      scaffolding: "הצעת נוכחות שקטה, קצב איטי, מילים מוכרות ובחירה קצרה."
+    },
+    {
+      trigger: "secure_exploration",
+      keywords: ["חזר", "בדק", "מבט", "מונחה", "עמית", "חוקרת"],
+      explanation: "בדיקה חוזרת של מבוגר או מרחב בטוח, חזרה לפעילות וחזרה לדמות המטפלת יכולים להעיד על ויסות ובסיס בטוח.",
+      cameraCheck: "רשמי את רצף מבט/פעולה/חזרה ללא פרשנות מוסכמת על איכות ההיקשרות.",
+      scaffolding: "הישארי בקרבת מרחב בטוח, הציעי גירוי אחד והותירי לילד לבחור."
+    }
+  ],
+  ethicalNote: "היקשרות אינה אבחנה קלינית בתיעוד שדה. המערכת מתארת אינטראקציה עובדית ואינה מסתמכת על גורם יחיד.",
+  exportNote: "בהתאם לתאוריית ההיקשרות, ההסבר מתייחס לאינטראקציות ולסביבות היענות ולא לסיווג ילד 'בטוח/לא בטוח'."
+};
+
+</script>
+    <script>
+window.VIDASS_DATA = window.VIDASS_DATA || {};
+window.VIDASS_DATA.topics = window.VIDASS_DATA.topics || {};
+
+window.VIDASS_DATA.topics.play = {
+  id: "play",
+  title: "משחק ילדים/ות",
+  shortTitle: "משחק, דמיון ושפה",
+  bg: "#eef2ff",
+  border: "#6366f1",
+  keywords: ["משחק", "לשחק", "שיחק", "בובה", "כדור", "קוביות", "תיק", "סיר", "ממתקים", "חבר", "שיר", "שירים", "שר", "צפרדע", "אוטובוס", "מנהרה", "אופנוע", "ספר", "סיפור", "מילה", "מילים", "מחווה", "חיקוי", "דמיון"],
+  anchors: ["משחק חופשי", "משחק סימבולי", "משחק עמיתים", "שפה ודמיון", "יוזמת הילד"],
+  mixedAge: "בכיתה מעורבת 1–3, תפקידים עשויים להתפתח לפי יכולת ולא לפי גיל בלבד; יש לאפשר חיקוי ושיתוף ללא כפייה.",
+  nextStep: "להוסיף אביזר פתוח אחד ולתעד תורות של קבלה והחזרה.",
+  learning: [
+    {
+      title: "משחק בחפצים ודמיון",
+      observe: "אילו חפצים נבחרו, כיצד השתמשו בהם והאם נאמר דבר בזמן הפעולה?",
+      meaning: "חזרה על פעולה או שימוש בחפץ בדרך חדשה יכולים להזמין שאלות על חקר או ייצוג; אין להסיק כוונה ממשפט יחיד.",
+      support: "להציע חומרים פתוחים ובטוחים, להתבונן ביוזמה ולאפשר לילד להוביל."
+    },
+    {
+      title: "שפה וקשב משותף",
+      observe: "לרשום מילים, קולות, הצבעה, מבטים ותגובות של השותפים.",
+      meaning: "חילופי מחוות או מילים סביב עניין משותף הם הזדמנות לתקשורת ולשפה, גם לפני משפטים מלאים.",
+      support: "להגיב ליוזמה, לתאר בקצרה את המתרחש ולהמתין לתגובה."
+    },
+    {
+      title: "עמיתים בכיתה רב־גילאית",
+      observe: "מי התקרב, חיקה, הציע חפץ או המשיך לשחק לצדו של אחר?",
+      meaning: "משחק זה לצד זה וחיקוי הם צורות השתתפות אפשריות; אין לקבוע על פיהן לבדן רמה חברתית.",
+      support: "לאפשר דרכי הצטרפות שונות ולתווך תור או גבול בלי לכפות שיתוף."
+    }
+  ],
+  bibliography: [
+    "בנטוב־גז, א', וקסנר ברוך, י' (2016). כולכם שחקו נא איתי. דע־גן, גיליון 9. https://da-gan-tc.education.gov.il/catalog/please-play-with-me/",
+    "מור, א'. גן הילדות — הפדגוגיה של ההקשבה והדיאלוג. הספרייה הלאומית. https://www.nli.org.il/he/books/NNL_ALEPH990040972520205171/NLI",
+    "פיין, י', ארם, ד', וזיו, מ' (2014). קידום הבנה רגשית־חברתית של ילדים באמצעות קריאת ספרים משותפת: ממחקר ליישום. אוניברסיטת תל אביב. https://cris.tau.ac.il/en/publications/קידום-הבנה-רגשית-חברתית-של-ילדים-באמצעות-קריאת-ספרים-משותפת-ממחקר/",
+    "הורוביץ־קראוס, צ'. תחומי מחקר, Technion Human MRI. https://techmrc.technion.ac.il/staff/prof-tzipi-horowitz-kraus/",
+    "Piaget, J. (1962). Play, Dreams and Imitation in Childhood. https://searchworks.stanford.edu/view/1464704",
+    "Vygotsky, L. S. (1978). Mind in Society. Harvard University Press. https://www.hup.harvard.edu/books/9780674576292",
+    "NAEYC (2020). Developmentally Appropriate Practice. https://www.naeyc.org/resources/position-statements/dap/contents",
+    "Harvard Center on the Developing Child. Serve and Return. https://developingchild.harvard.edu/key-concept/serve-and-return/"
+  ]
+};
+
+</script>
+    <script>
+window.VIDASS_DATA = window.VIDASS_DATA || {};
+window.VIDASS_DATA.topics = window.VIDASS_DATA.topics || {};
+
+window.VIDASS_DATA.topics.motor = {
+  id: "motor",
+  title: "מוטוריקה עדינה וגסה",
+  shortTitle: "מוטוריקה, תנועה וויסות חושי",
+  bg: "#f0fdfa",
+  border: "#0d9488",
+  keywords: ["רץ", "ריצה", "זוחל", "קופץ", "מסתובב", "סיבובים", "רגליים", "ידיים", "מחזיק", "תופס", "מניח", "שופך", "נעליים", "אורות", "תנועה", "מטפס", "הולך", "אוחז", "משחיל", "רקע", "צמודות"],
+  anchors: ["תנועה חופשית", "קואורדינציה", "אחיזה ומרווחי יד", "ויסות תחושתי", "בטיחות והתנסות"],
+  mixedAge: "יש להפריד בין עומס גרייה לבין חקר תנועתי ולשמור נתיבים בטוחים התואמים יכולות שונות.",
+  nextStep: "להציע עוגן תנועתי ברור ולבדוק תגובה לאחר 2–3 דקות.",
+  learning: [
+    {
+      title: "תנועה גסה ושיווי משקל",
+      observe: "לתאר מסלול, תנוחה, מכשול ועזרה שניתנה בזמן תנועה.",
+      meaning: "תנועה מאפשרת חקר של גוף ומרחב; פעולה יחידה אינה קובעת יכולת או צורך חושי.",
+      support: "לאפשר מרחב תנועה בטוח, השגחה ואתגר שהילד בוחר בהתאם ליכולתו."
+    },
+    {
+      title: "אחיזה ותיאום",
+      observe: "לציין כיצד החזיקו חפץ, באילו ידיים השתמשו ומה קרה בהמשך.",
+      meaning: "אחיזה, הנחה והשחלה עשויות לשלב תיאום ותכנון פעולה; חשוב להתייחס לחפץ ולהקשר.",
+      support: "להציע חפצים בטוחים בגדלים שונים וסיוע לפי הצורך, ללא כפיית אחיזה."
+    },
+    {
+      title: "סביבה חושית",
+      observe: "לרשום קולות, אור, מגע, מרחק ותגובה שנצפתה לפני הפעילות ואחריה.",
+      meaning: "תגובות לתנועה ולגירויים שונות בין ילדים ובין מצבים; אין לאבחן ויסות חושי מתנועה אחת.",
+      support: "להציע בחירה במקום שקט או פעיל, להפחית גירוי לפי הצורך ולהקשיב לאיתותי הילד."
+    }
+  ],
+  bibliography: [
+    "סרוף, א', קופר, ר', ודהארט, ג' (2004). התפתחות הילד — טבעה ומהלכה. האוניברסיטה הפתוחה. https://www.nli.org.il/en/books/NNL_ALEPH990035925010205171/NLI",
+    "שובל, א' (עורכת). הזכות להתנועע. מכון מופ״ת. https://www.nli.org.il/he/books/NNL_ALEPH997011453798105171/NLI",
+    "אנגלברג, ד' (2014). ויסות רגשי בגיל הרך. הד הגן, 79(2), 52–55. https://cris.biu.ac.il/en/publications/ויסות-רגשי-בגיל-הרך/",
+    "CDC. Developmental Milestones. https://www.cdc.gov/act-early/milestones/index.html",
+    "NAEYC (2020). Developmentally Appropriate Practice. https://www.naeyc.org/resources/position-statements/dap/contents"
+  ]
+};
+
+</script>
+    <script>
+window.VIDASS_DATA = window.VIDASS_DATA || {};
+window.VIDASS_DATA.topics = window.VIDASS_DATA.topics || {};
+
+window.VIDASS_DATA.topics.environment = {
+  id: "environment",
+  title: "סביבה חינוכית",
+  shortTitle: "ארגון סביבה ו-Emergent Curriculum",
+  bg: "#fffbeb",
+  border: "#d97706",
+  keywords: ["סביבה", "כיתה", "חצר", "פינה", "רצפה", "ריצפה", "מזרן", "מדף", "סלסלה", "פזור", "מסודר", "נגיש", "מעבר", "יוצאים"],
+  anchors: ["נגישות", "ארגון פינות", "זמן ומרחב", "זרימה בטוחה", "חומרים פתוחים", "Emergent Curriculum"],
+  mixedAge: "להגדיר אזורי פעילות, חומרים נגישים וחצייה ברורה, כך שהסביבה תומכת בילדים ובבוגרים יחד.",
+  nextStep: "לבצע שינוי מבוקר אחד בפינה או במעבר ולהשוות באותה שעה.",
+  learning: [
+    {
+      title: "נגישות ובטיחות",
+      observe: "לתאר היכן מונחים חומרים, את רוחב המעבר ואת הדרך שבה הילדים ניגשים אליהם.",
+      meaning: "סידור המרחב עשוי לאפשר או להגביל יוזמה, תנועה וקשר; רצוי לבדוק אותו בתנאים שונים.",
+      support: "להתאים גובה, מרחב וחומרים ליכולות מגוונות ולנהלי הבטיחות של המסגרת."
+    },
+    {
+      title: "תכנון צומח מתוך התצפית",
+      observe: "אילו חומרים ופעולות שבו ועלו ביוזמת הילדים לאורך מספר הזדמנויות?",
+      meaning: "תכנון צומח מתחיל בהקשבה לעניין שחוזר ועולה, ולא בהנחה מראש שכל הילדים מתעניינים באותו הדבר.",
+      support: "להציע שינוי אחד בחומר או במרחב, לתעד תגובות ולתכנן את ההמשך בהתאם."
+    },
+    {
+      title: "מרחב לקשר ולהירגעות",
+      observe: "לתאר רעש, צפיפות, מקום פנוי ונוכחות מבוגר במהלך פעילות או מעבר.",
+      meaning: "סביבה צפויה וגישה למבוגר תומך עשויות לאפשר השתתפות; אין להסיק על תחושות ללא ביסוס.",
+      support: "לאפשר מקום שקט ונגיש לצד הזדמנויות לפעילות משותפת ותנועה."
+    }
+  ],
+  bibliography: [
+    "[נדרש אימות פרטי המקור] צורן, נ' (1998). Emergent Curriculum ברג'יו אמיליה.",
+    "בקר, ע', ודוידי, ל'. ארגון סביבה חינוכית במסגרות לגיל הרך. הגיל הרך. https://www.gilrach.co.il/?cat=23",
+    "[נדרש אימות פרטי המקור] גולדהירש, א', ווינוקור, מ' (2012). על ילדים, גננות וקבוצות קטנות.",
+    "NAEYC (2020). Developmentally Appropriate Practice. https://www.naeyc.org/resources/position-statements/dap/contents"
+  ]
+};
+
+</script>
+    <script>
+window.VIDASS_DATA = window.VIDASS_DATA || {};
+window.VIDASS_DATA.topics = window.VIDASS_DATA.topics || {};
+
+window.VIDASS_DATA.topics.routines = {
+  id: "routines",
+  title: "ארוחה ושגרות טיפול",
+  shortTitle: "ארוחה, מעברים ושותפות עם הורים",
+  bg: "#fff1f2",
+  border: "#e11d48",
+  keywords: ["אוכל", "ארוחה", "ירקות", "ממתקים", "מים", "בקבוק", "כפית", "רעב", "שובע", "לשתות", "שינה", "חיתול", "בגד", "הורה", "הורים", "פרידה", "החתלה", "נרדם", "בוכה"],
+  anchors: ["מעבר", "בחירה עצמאית", "אלרגיות", "תיאום בית-גן", "אותות שובע/צמא", "שגרה טיפולית"],
+  mixedAge: "לשמור גבולות בטיחות ברורים ולהתאים מקום ותיווך לגיל וליכולת הקשב של כל ילד.",
+  nextStep: "לתעד יוזמות עצמאות ולוודא תיאום נהלים ואלרגיות.",
+  learning: [
+    {
+      title: "ארוחה ועצמאות",
+      observe: "לתאר בחירת מזון, שימוש בכלי, מילים או מחוות ובקשת סיוע.",
+      meaning: "ארוחה היא גם הזדמנות לקשר, לשפה ולתרגול עצמאות, בהתאם לצרכיו של הילד.",
+      support: "לכבד איתותי רעב ושובע, להציע עזרה ללא כפייה ולפעול לפי נהלי בטיחות ואלרגיות."
+    },
+    {
+      title: "פרידה, התקשרות וקורגולציה",
+      observe: "לתעד מי נכח, מה הילד עשה או אמר, מה המבוגר הציע ומה השתנה לאחר מכן.",
+      meaning: "קרבה, בכי או פנייה למבוגר עשויים לשקף מגוון צרכים; תצפית אחת אינה קובעת את איכות ההתקשרות.",
+      support: "להציע נוכחות רגועה ושגרה צפויה, ולתאם דרך פרידה עם המשפחה."
+    },
+    {
+      title: "מעברים וטיפול מכבד",
+      observe: "לציין איזו הכנה ניתנה, כיצד הילד הגיב וכמה זמן ניתן להתארגנות.",
+      meaning: "מעבר עשוי לדרוש הפסקת פעילות והתארגנות מחדש; לא כל סירוב מלמד על סיבתו.",
+      support: "לתת הכנה קצרה, בחירה בטוחה וזמן תגובה ולהסביר מה עושים לפני טיפול גופני."
+    },
+    {
+      title: "שותפות עם משפחות",
+      observe: "לתעד רק מידע רלוונטי לשגרה ובהתאם להרשאות הפרטיות של המסגרת.",
+      meaning: "שיח הדדי מאפשר להכיר העדפות, שפות והרגלים בבית ולתכנן מענה מותאם.",
+      support: "לשאול את המשפחה מה מסייע לילד ולשתף בתיאור עובדתי ללא תוויות."
+    }
+  ],
+  bibliography: [
+    "[נדרש אימות פרטי המקור] קידר, ע' (2002). תקשורת עם הקשבה בין גננת והורים.",
+    "טבק, ע', וגילת, י' (עורכים) (2021). ללכת בין הטיפות: אסופת מחקרים על השותפות בין הורים למורים. מכון מופ״ת. https://oui.primo.exlibrisgroup.com/nde/fulldisplay/alma994518790104226/972OUI_INST:972OUI_V1N/he",
+    "קליין, פ' ש', וגבעון, ד' (2001). מה שרואים מכאן לא רואים משם: תינוקות ופעוטות במעונות יום בישראל. רכס. https://education.biu.ac.il/node/1437",
+    "Bowlby, J. (1988). A Secure Base. Routledge. https://openlibrary.org/books/OL95336M/A_secure_base",
+    "WHO (2020). Improving early childhood development. https://www.who.int/publications/i/item/97892400020986",
+    "NAEYC (2020). Developmentally Appropriate Practice. https://www.naeyc.org/resources/position-statements/dap/contents"
+  ]
+};
+
+</script>
+    <script>
+window.VIDASS_DATA = window.VIDASS_DATA || {};
+window.VIDASS_DATA.rules = window.VIDASS_DATA.rules || {};
+
+window.VIDASS_DATA.rules.cameraCheck = {
+  id: "camera_check",
+  name: "בדיקת מצלמת וידאו, איזון פרשנות ופרטיות",
+  judgmentWords: [
+    { word: "אלים", alternative: "תארי את הפעולה הפיזית הגלויה בלבד." },
+    { word: "מבולגן", alternative: "צייני אילו חפצים היו פזורים ואיך השפיעו על התנועה." },
+    { word: "מקסים", alternative: "צייני כמה ילדים השתתפו ומה עשו בפועל." },
+    { word: "תמיד", alternative: "התייחסי רק למה שנצפה בפרק הזמן המתועד." },
+    { word: "עצבן", alternative: "תארי את האמירה, הצליל והתגובה שנצפו." },
+    { word: "לא חברתי", alternative: "תעדי מי פנה למי, מה נעשה ומה השתנה." },
+    { word: "איטי", alternative: "צייני משך פעולה או רצף השוואתי שנצפה בלי דרוג הילד." },
+    { word: "מידי", alternative: "בדקי אם הכוונה היא ל״מדי״ או לתיאור מדויק יותר." },
+    { word: "יותר מדי", alternative: "תארי כמות או משך שנצפו, ללא דירוג." },
+    { word: "גבוה מדי", alternative: "תארי גובה או מיקום שנצפו, ללא דירוג." },
+    { word: "כי הוא", alternative: "בדקי אם מדובר בהסבר שלא נצפה; תארי רק את מה שנראה או נשמע." },
+    { word: "בכל", alternative: "בדקי אם הכוונה מדויקת או שמדובר בהכללה או בטעות הקלדה." }
+  ],
+  factualTemplate: ["מי?", "מה עשה?", "מה נאמר?", "איזה חפץ/מרחב?", "מה השתנה?", "כמה זמן?"],
+  privacy: {
+    useCodes: "העדיפו קודים או ראשי תיבות במקום שמות מלאים.",
+    noPublicCloud: "שמירת הנתונים המקומית היא בסיס המערכת; אין לשלוח מידע לענן ציבורי.",
+    retention: "הגדירו תפקידים מורשים ותקופת שמירה מאושרת על ידי הנהלת הגן.",
+    cameraConsent: "וידאו ודיבור דורשים אישור והנחיית שימוש מפורשת מהמוסד.",
+    export: "לפני העתקה לקובץ מסמך, ודאו שהמסמך אינו מכיל שמות מלאים או מידע מזהה."
+  },
+  ethics: [
+    "הפרידו עובדה מפרשנות.",
+    "אל תטילו תוויות אבחנתיות על ילד לפי תצפית יחידה.",
+    "תעדו מסגרות, שעת השהות ותנאים השוואתיים.",
+    "שמרו על מיקוד בהתפתחות ובסביבת המענה, לא בהשוואה ילדים."
+  ]
+};
+
+</script>
+    <script>
+window.VIDASS_DATA = window.VIDASS_DATA || {};
+window.VIDASS_DATA.assessments = window.VIDASS_DATA.assessments || {};
+
+window.VIDASS_DATA.assessments.itersClassDap = {
+  id: "iters_class_dap",
+  name: "מדדי איכות ITERS-3, CLASS ו-DAP",
+  frameworks: [
+    {
+      id: "ITERS-3",
+      name: "ITERS-3",
+      domains: ["מרחב וחומרים", "שגרות וטיפול אישי", "שפה ואינטראקציות", "פעילויות", "התפתחות"],
+      observationSignals: ["נגישות חומרים", "בטיחות וריהוט", "רצף שגרה", "שפה משותפת", "יכולת בחירה"]
+    },
+    {
+      id: "CLASS",
+      name: "CLASS",
+      domains: ["תמיכה רגשית", "ארגון הכיתה", "תמיכה חינוכית"],
+      observationSignals: ["רגישות", "הדדיות", "אופטימיות", "הנחיות התנהגות", "הרחבת שפה"]
+    },
+    {
+      id: "DAP",
+      name: "DAP / התאמה תפתחותית",
+      domains: ["התאמה אישית", "התאמה תפתחותית", "הקשר תרבותי"],
+      observationSignals: ["יוזמת הילד", "עומס מתאים", "בחירה מוגבלת", "מידת תיווך", "שייכות והיכרות"]
+    }
+  ],
+  mixedAgeIndicators: [
+    "קיימת אפשרות לחזרה לבסיס בטוח בעוד בוגרים מובילים משחק.",
+    "החומרים נגישים במובנים שונים בלי שיתוף כפוי.",
+    "ההנחיה מותאמת ליכולת הפעולה ולא לתגית גיל בלבד.",
+    "המעבר מתוכנן עם אזהרה, עוגן ודמות מטפלת צפויה.",
+    "תיעוד שונה בין תיאור עובדה לפרשנות."
+  ],
+  caution: "מדדים אלה אינם כלי אבחון לילד ואינם מחליפים הערכה מקצועית מוסמכת.",
+  exportNote: "לצורך תיעוד איכותי: ציינו עובדה, מסגרת, תדירות קצרה והמלצה ארגונית אחת."
+};
+
+</script>
+    <script>
+window.VIDASS_DATA = window.VIDASS_DATA || {};
+window.VIDASS_DATA.knowledge = window.VIDASS_DATA.knowledge || {};
+
+window.VIDASS_DATA.knowledge.hebrewCorrections = {
+  id: "hebrew_corrections",
+  name: "תיקון כתיב עברי וחידוש פסק",
+  exact: {
+    "ויגוצקי": "ויגוצקי",
+    "הורוביץ": "הורוביץ",
+    "הורוביץ׳": "הורוביץ",
+    "פיאז'ה": "פיאז'ה",
+    "פיגומים": "פיגומים",
+    "זודק": "זוחל",
+    "זוחלל": "זוחל",
+    "מסתבב": "מסתובב",
+    "מסתוב": "מסתובב",
+    "רצפה": "רצפה",
+    "ריצפה": "רצפה",
+    "מצמיד": "מצמיד",
+    "החברה": "החברה",
+    "אינטרקציה": "אינטראקציה",
+    "אינטארקציה": "אינטראקציה",
+    "קורגולציה": "קורגולציה",
+    "קורגלציה": "קורגולציה",
+    "ויסות": "ויסות",
+    "ווסטיבולרי": "ווסטיבולרי",
+    "פרופריוספטיבי": "פרופריוספטיבי",
+    "איטרס": "ITERS",
+    "תספית": "תצפית",
+    "תקשבת": "תקשורת",
+    "שיגרה": "שגרה",
+    "שיגרות": "שגרות",
+    "תפתחות": "התפתחות",
+    "תפתחותי": "התפתחותי",
+    "פדגוגי": "פדגוגי",
+    "פדגוגית": "פדגוגית",
+    "סנסומוטורי": "סנסומוטורי",
+    "פרשנות": "פרשנות",
+    "עובדתית": "עובדתית",
+    "חינוכית": "חינוכית",
+    "אוטונומיה": "אוטונומיה"
+  },
+  phraseRules: [
+    { from: "לא רוצה יוצאים", to: "לא רוצה; יוצאים" },
+    { from: "הוא אמר לא רוצה", to: "הוא אמר \"לא רוצה\"" },
+    { from: "שתי ידיים", to: "שתי ידיים" }
+  ]
+};
+
+</script>
+    <script>
+window.VIDASS_DATA = window.VIDASS_DATA || {};
+window.VIDASS_DATA.knowledge = window.VIDASS_DATA.knowledge || {};
+
+window.VIDASS_DATA.knowledge.educationTerms = {
+  id: "education_terms",
+  name: "אוצר מושגים חינוכיים",
+  ageGuidance: {
+    infants: "בתינוקות חשוב להתבונן בקולות, במבטים, בתנועה ובתגובות המטפל; התאימו סביבה ותמיכה לילד.",
+    toddlers: "בגיל 1–2 אפשר לעקוב אחר יוזמות, מחוות, מילים, תנועה וחקר חפצים, בלי לצפות לקצב אחיד.",
+    older: "בגיל 2–3 אפשר להתבונן במשחק, בבחירות ובשיחה, לצד הבדלים אישיים, שפתיים ותרבותיים.",
+    mixed: "בקבוצת 1–3 אפשרו חיקוי, משחק לצד אחרים, תקשורת לא־מילולית ותיווך מותאם; אין לדרוש השתתפות אחידה."
+  },
+  developmentalNote: "תיאור כללי אינו בדיקה או אבחון. אם יש דאגה מתמשכת או אובדן מיומנות, שתפו את המשפחה והפנו לאיש מקצוע מתאים לפי נוהלי המסגרת.",
+  terms: {
+    "ZPD": "אזור ההתפתחות הקרוב — מעבר בין מה הילד עושה בעצמו למה שהוא עושה בתיווך.",
+    "פיגומים": "תמיכה זמנית ומותאמת שמצטמצמת ככל שהילד מבצע את הפעולה בעצמו.",
+    "משחק סימבולי": "שימוש בחפץ או פעולה לייצוג מצב או חפץ אחר.",
+    "משחק תפקידי": "משחק שבו המשתתפים מייצגים תפקידים או מצבים.",
+    "משחק מקביל": "משחק לצד ילד אחר, גם ללא פעולה משותפת מתמשכת.",
+    "קשב משותף": "הפניית תשומת לב של שני שותפים לאותו עניין תוך תקשורת ביניהם.",
+    "למידת עמיתים": "הזדמנויות ללמוד באמצעות התבוננות, חיקוי או פעולה עם ילדים אחרים.",
+    "תיווך": "סיוע מותאם של מבוגר או עמית שמאפשר השתתפות ולמידה.",
+    "תנועה חופשית": "הזדמנות לנוע ולחקור במרחב בטוח, בקצב המתאים לילד.",
+    "מוטוריקה עדינה": "תנועות מדויקות יחסית של הידיים והאצבעות בפעולה עם חפצים.",
+    "מוטוריקה גסה": "תנועות גוף גדולות כגון זחילה, הליכה וטיפוס.",
+    "שותפות עם הורים": "שיח הדדי ומכבד עם המשפחה על חוזקות הילד, צרכיו והקשר חייו.",
+    "תכנון צומח": "תכנון המשך פעילות מתוך תצפיות ותחומי עניין שעולים בקבוצה.",
+    "קורגולציה": "ויסות רגשי משותף: מענה מתואם של מבוגר לאותותיו של הילד.",
+    "בסיס בטוח": "נוכחות מטפלת צפויה שמאפשרת לילד לחקור ולחזור לסיוע.",
+    "ויסות חושי": "יכולת ארגון תגובה ורמה של עוררות לסביבה חושית.",
+    "DAP": "פדגוגיה מותאמת להתפתחות: התאמת פעילות, עומס וקצב ליכולת ולרקע הילד.",
+    "CLASS": "מסגרת לתצפית איכות אינטראקציה: תמיכה רגשית, ארגון כיתה ותמיכה חינוכית.",
+    "ITERS": "כלי איכות לסביבת פעילות, שגרות, אינטראקציות והתפתחות בגיל הרך.",
+    "Emergent Curriculum": "תכנון הנובע מעניינים, אירועים ותצפיות שמופיעים בפעילות הילדים.",
+    "ריכוזיות": "נטייה להתמקד בצד אחד בולט של מצב ולהתקשה לתפוס הכול בו־זמנית.",
+    "הטמעה": "שילוב מידע חדש בתוך סכמה קוגניטיבית קיימת.",
+    "התאמה": "שינוי סכמה או דרך פעולה לאחר שהמצב החדש אינו מתיישב עם הנוכחית.",
+    "תיעוד עובדתי": "תיאור מה שנראה או נשמע, בנפרד מתווית או מהסבר."
+  }
+};
+
+</script>
+    <script>
+window.VIDASS_DATA = window.VIDASS_DATA || {};
+window.VIDASS_DATA.knowledge = window.VIDASS_DATA.knowledge || {};
+
+window.VIDASS_DATA.knowledge.interpretations = {
+  id: "interpretations",
+  name: "מילון פירושים ובחירת ניסוח",
+  terms: [
+    { term: "אלים", type: "שיפוטי", factual: "תיאור פעולה פיזית", alternative: "תארי את הפעולה שנראתה ואת מי או מה שהיה בסביבה." },
+    { term: "מבולגן", type: "שיפוטי", factual: "תיאור מצב מרחב", alternative: "צייני אילו חפצים היו במרחב והיכן נמצאו." },
+    { term: "מקסים", type: "שיפוטי", factual: "עובדה נצפית", alternative: "תארי מי השתתף ומה עשה בפועל." },
+    { term: "לא חברתי", type: "שיפוטי", factual: "קשרים עם עמיתים", alternative: "תארי את פעולות הילד והעמיתים ללא תווית." },
+    { term: "איטי", type: "השוואתי", factual: "משך או סדר פעולות", alternative: "צייני רצף פעולות ומשך, אם נמדד." },
+    { term: "תמיד", type: "הכללה", factual: "אירוע אחד או פרק זמן מוגדר", alternative: "צייני את האירוע ואת מספר הפעמים שנצפו, אם תועדו." },
+    { term: "לא יודע", type: "הנחה", factual: "תגובה ללא ידע קליני", alternative: "תארי מה נשאל ומה הילד עשה או אמר בתגובה." }
+  ],
+  order: ["עובדה", "הקשר", "תנועה/שפה", "תגובה", "מסגרת הבאה"],
+  factualRule: "יש להפריד פירוש מתיעוד עובדתי ולבסס אותו על תצפיות, בלי להוסיף פרטים שלא נצפו."
+};
+
+</script>
+    <script>
+        const STORAGE_KEY = 'vidass_field_journal_v1';
+        const CATEGORIES = {
+            sensory: { title: 'ויסות חושי', reason: 'מתאר חוויה חושית; יש לבדוק קשר לוויסות.', keywords: ['מגע', 'מרקם', 'חושי', 'צליל חזק'] },
+            grossMotor: { title: 'מוטוריקה גסה', reason: 'מתייחס לתנועה של הגוף.', keywords: ['רץ', 'רצה', 'ריצה', 'קופץ', 'קפץ', 'זוחל', 'מסתובב', 'סיבוב', 'מטפס', 'הליכה', 'הולך', 'רקע'] },
+            fineMotor: { title: 'מוטוריקה עדינה', reason: 'מתייחס לשימוש בידיים או באצבעות.', keywords: ['אצבע', 'אחיזה', 'מחזיק', 'משחיל', 'מצייר', 'אוחז', 'תופס', 'מניח'] },
+            language: { title: 'תקשורת ושפה', reason: 'מתייחס לאמירה או לתקשורת.', keywords: ['אמר', 'אמרה', 'אומר', 'שואל', 'שאלה', 'מדבר', 'מילה', 'סיפר', 'קראה'] },
+            social: { title: 'אינטראקציה חברתית', reason: 'מתייחס לקשר או לפעילות עם אחרים.', keywords: ['חבר', 'חברה', 'יחד', 'בתור', 'ילדים', 'ילדות', 'שיתף'] },
+            meal: { title: 'ארוחה', reason: 'מתייחס לפעולה בהקשר של ארוחה.', keywords: ['אוכל', 'אכלה', 'אכל', 'ארוחה', 'צלחת', 'כפית', 'בקבוק', 'שתה'] },
+            environment: { title: 'סביבה חינוכית ומעברים', reason: 'מתייחס למרחב או למעבר.', keywords: ['סביבה', 'כיתה', 'חצר', 'פינה', 'מדף', 'מרחב'] },
+            other: { title: 'לבדיקה ידנית', reason: 'לא נמצאו מספיק סימנים לסיווג.', keywords: [] }
+        };
+        const INTERPRETATION_RULES = [...(window.VIDASS_DATA?.rules?.cameraCheck?.judgmentWords || [
+            { word: 'אלים', alternative: 'תארי את הפעולה הפיזית הגלויה בלבד.' },
+            { word: 'מבולגן', alternative: 'צייני אילו חפצים היו פזורים ואיך השפיעו על התנועה.' }
+        ]), ...['בכוונה', 'רצה להרגיז', 'רצתה להרגיז', 'מנסה להרגיז', 'עצלן', 'עצלנית', 'מפונק', 'מפונקת', 'חצוף', 'חצופה', 'חמוד', 'חמודה', 'קינא', 'קינאה', 'פחד', 'פחדה'].map(word => ({
+            word, alternative: 'תארי את הפעולה או האמירה שנצפו, ללא ייחוס כוונה או רגש.'
+        }))].map(rule => ({ word: rule.word, alt: rule.alternative || rule.alt }));
+        const AGE_LABELS = {
+            infants: 'תינוקות וזוחלים (3–12 חודשים)',
+            toddlers: 'פעוטות צעירים (1–2 שנים)',
+            older: 'בוגרים (2–3+ שנים)',
+            mixed: 'מעורב גילאים (1–3 שנים)'
+        };
+
+        let currentState = { items: emptyItems(), social: [], rawText: '' };
+
+        function emptyItems() {
+            return Object.fromEntries(Object.keys(CATEGORIES).map(key => [key, []]));
+        }
+        function suggestCategory(text) {
+            const scores = Object.fromEntries(Object.keys(CATEGORIES).map(key => [key, 0]));
+            const evidence = Object.fromEntries(Object.keys(CATEGORIES).map(key => [key, []]));
+            const add = (key, weight, terms, source = text) => {
+                for (const term of terms) {
+                    if (new RegExp(`(^|[^א-ת])[ובכלמהש]?${escapeRegex(term)}(?=$|[^א-ת])`).test(source)) {
+                        scores[key] += weight;
+                        evidence[key].push(term);
+                    }
+                }
+            };
+            const spoken = /אמר|אמרה|אומר|אומרת|שאל|שאלה|סיפר|סיפרה|דיבר|דיברה|שוחח|שיחה|שיח|״|["“”]/.test(text);
+            const actionText = text.split(/[״"“”]/)[0];
+            add('language', 4, ['אמר', 'אמרה', 'אומר', 'אומרת', 'שאל', 'שאלה', 'סיפר', 'סיפרה', 'דיבר', 'דיברה', 'שוחח', 'שוחחו', 'שיחה', 'שיח', 'מילה', 'הצביע', 'הצביעה']);
+            if (spoken) scores.language += 3;
+            add('language', 5, ['יקנה', 'אקנה', 'קניתי', 'רוצה', 'הלוואי', 'נדמה', 'כאילו', 'דמיין', 'דמיינה']);
+            add('social', 3, ['יחד', 'בתור', 'תור', 'חבר', 'חברה', 'שיתף', 'שיתפה', 'המתין', 'המתינה', 'חיכה', 'חיכתה', 'ביניהם']);
+            add('fineMotor', 4, ['אחז', 'אחזה', 'אוחז', 'אוחזת', 'השחיל', 'השחילה', 'צייר', 'ציירה', 'גזר', 'גזרה', 'אצבעות', 'הניח', 'הניחה'], actionText);
+            add('grossMotor', 4, ['רץ', 'רצה', 'קפץ', 'קפצה', 'זחל', 'זחלה', 'טיפס', 'טיפסה', 'הלך', 'הלכה', 'גלגל', 'גלגלה'], actionText);
+            add('sensory', 4, ['מרקם', 'מגע', 'רעש', 'צליל', 'חושי', 'ויסות']);
+            add('environment', 2, ['חצר', 'כיתה', 'פינה', 'מדף', 'שולחן', 'מרחב', 'דלת']);
+            add('environment', 4, ['מעבר', 'עבר', 'עברה', 'סידור', 'סביבה', 'מוקד']);
+            add('meal', spoken ? 1 : 4, ['אכל', 'אכלה', 'שותה', 'שתה', 'שתתה', 'ארוחה', 'צלחת', 'כפית', 'גלידה', 'ממתקים']);
+            const ordered = Object.keys(scores).filter(key => key !== 'other').sort((a, b) => scores[b] - scores[a]);
+            const key = scores[ordered[0]] > 0 ? ordered[0] : 'other';
+            const tags = ordered.filter(candidate => candidate !== key && scores[candidate] >= 3);
+            const reason = key === 'other' ? CATEGORIES.other.reason :
+                `הצעה לפי הקשר (${evidence[key].join(', ') || 'אמירה מצוטטת'}); נדרשת בדיקה ידנית.`;
+            return { key, reason, tags };
+        }
+        function ageExplanation(key, age) {
+            const focus = {
+                infants: 'בינקות אפשר לבחון תגובות גוף, מבט ומחוות בתמיכת מבוגר.',
+                toddlers: 'בפעוטות אפשר לבחון ניסוי עצמאי, מחוות ומילים בתמיכת מבוגר.',
+                older: 'בבוגרים אפשר לבחון רצף פעולה, שיח ותיאום עם אחרים.',
+                mixed: 'בקבוצה מעורבת יש להתאים את הציפיות לגיל ולשלב של כל ילד.'
+            };
+            const context = {
+                sensory: 'אפשר לבדוק אילו תנאים חושיים מסייעים להשתתפות.',
+                grossMotor: 'אפשר להציע מרחב בטוח להתנסות בתנועה ובשיווי משקל.',
+                fineMotor: 'אפשר להציע חומרים מגוונים להתנסות בתיאום עין ויד.',
+                language: 'אפשר להרחיב שיח ומשחק דמיון תוך תגובה ליוזמת הילד.',
+                social: 'אפשר לתמוך במפגש, בתורות ובתגובה לאחר.',
+                meal: 'אפשר לבחון הזדמנויות לעצמאות ולשיח סביב הארוחה.',
+                environment: 'אפשר לבחון כיצד ארגון המרחב והמעברים תומך בהשתתפות.',
+                other: 'יש לאסוף עוד תצפיות לפני הצעת משמעות.'
+            };
+            return `השערה פדגוגית, לא עובדה או אבחון: ${focus[age] || focus.mixed} ${context[key] || context.other}`;
+        }
+        function normalizeState(state) {
+            const source = state?.items || {};
+            const legacy = ['play', 'motor', 'env'].some(key => key in source);
+            const items = emptyItems();
+            if (!legacy) {
+                Object.keys(items).forEach(key => {
+                    items[key] = (source[key] || []).map(item => ({ ...item, reason: item.reason || '' }));
+                });
+                return { ...state, items, social: state?.social || [] };
+            }
+            const seen = new Set();
+            Object.values(source).forEach(list => {
+                const occurrences = new Map();
+                (list || []).forEach(item => {
+                    const count = (occurrences.get(item.text) || 0) + 1;
+                    occurrences.set(item.text, count);
+                    const identity = JSON.stringify([item.text, count]);
+                    if (seen.has(identity)) return;
+                    seen.add(identity);
+                    const suggestion = suggestCategory(item.text);
+                    items[suggestion.key].push({ ...item, reason: item.reason || suggestion.reason });
+                });
+            });
+            return { ...state, legacyItems: source, items, social: [] };
+        }
+        function wordingFlags(text) {
+            return INTERPRETATION_RULES.filter(rule =>
+                new RegExp(`(^|[^א-תA-Za-z])${escapeRegex(rule.word)}(?=$|[^א-תA-Za-z])`).test(text));
+        }
+        function wordingFlagsHtml(text) {
+            const flags = wordingFlags(text);
+            return flags.length
+                ? `<strong>לבדיקה ידנית:</strong> ${flags.map(flag => `״${escapeHTML(flag.word)}״ — ${escapeHTML(flag.alt)}`).join(' • ')}`
+                : 'לא זוהו מילות בדיקה; עדיין נדרשת בדיקה ידנית.';
+        }
+
+        function hasAnyItems() {
+            return Object.values(currentState.items || {}).some(a => Array.isArray(a) && a.length > 0);
+        }
+        function escapeHTML(str) {
+            return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        }
+        function loadStore() {
+            try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; }
+        }
+        function saveStore(obj) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(obj));
+                return true;
+            } catch {
+                showToast('לא ניתן לשמור את הנתונים בדפדפן.', 'error');
+                return false;
+            }
+        }
+
+        window.onload = function() {
+            const store = loadStore();
+            const draft = store.draft || {};
+            currentState = { items: emptyItems(), social: [], rawText: '' };
+            document.getElementById('results-wrapper').style.display = 'none';
+            document.getElementById('social-strip').style.display = 'none';
+            document.getElementById('age_group').value = draft.ageGroup || 'mixed';
+            document.getElementById('obs_date').value = draft.date || new Date().toISOString().slice(0, 10);
+            document.getElementById('obs_time').value = draft.timeContext || '';
+            document.getElementById('note_1').value = draft.note1 ?? draft.noteViki ?? '';
+            document.getElementById('note_2').value = draft.note2 ?? draft.noteLinoy ?? '';
+            document.getElementById('ai_disclosure').value = draft.aiDisclosure || 'נעזרתי ב-VIDASS לארגון תצפיות ובדיקת עובדתיות; התיעוד והמסקנות נבדקו על ידי.';
+            document.getElementById('raw_input').value = draft.rawText || '';
+            if (draft.currentState?.items) {
+                currentState = normalizeState(draft.currentState);
+                if (hasAnyItems()) renderResults();
+            }
+            renderArchive();
+            if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+                navigator.serviceWorker.register('./sw.js').catch(() => {
+                    showToast('שירות אופליין אינו זמין; שאר היומן ממשיך לפעול.', 'error');
+                });
+            }
+        };
+
+        function saveDraftAutosave() {
+            const store = loadStore();
+            store.draft = {
+                ageGroup: document.getElementById('age_group').value,
+                date: document.getElementById('obs_date').value,
+                timeContext: document.getElementById('obs_time').value,
+                note1: document.getElementById('note_1').value,
+                note2: document.getElementById('note_2').value,
+                aiDisclosure: document.getElementById('ai_disclosure').value,
+                rawText: document.getElementById('raw_input').value,
+                currentState
+            };
+            return saveStore(store);
+        }
+
+        function addMediaFiles(input) {
+            const container = document.getElementById('media-previews');
+            let rejected = false;
+            for (const file of input.files) {
+                const isImage = file.type.startsWith('image/');
+                if (!isImage && !file.type.startsWith('video/')) {
+                    rejected = true;
+                    continue;
+                }
+                const card = document.createElement('div');
+                card.className = 'entry-card';
+                const name = document.createElement('strong');
+                name.textContent = file.name;
+                const media = document.createElement(isImage ? 'img' : 'video');
+                media.style.cssText = 'max-width:100%;max-height:360px;object-fit:contain;align-self:flex-start;';
+                if (isImage) media.alt = 'תמונה לצפייה מקומית';
+                else {
+                    media.controls = true;
+                    media.preload = 'metadata';
+                    media.playsInline = true;
+                }
+                const status = document.createElement('div');
+                status.setAttribute('role', 'status');
+                media.addEventListener('error', () => {
+                    status.textContent = 'לא ניתן להציג את הקובץ בדפדפן. ייתכן שהפורמט אינו נתמך.';
+                });
+                let url;
+                try {
+                    url = URL.createObjectURL(file);
+                } catch {
+                    showToast('לא ניתן לפתוח קובץ לצפייה מקומית.', 'error');
+                    continue;
+                }
+                media.src = url;
+                const label = document.createElement('label');
+                label.textContent = 'מה ראית או שמעת?';
+                const note = document.createElement('textarea');
+                note.className = 'field media-note';
+                note.rows = 2;
+                note.placeholder = 'תארי פעולה שנראתה או דברים שנשמעו, ללא פרטים מזהים.';
+                label.appendChild(note);
+                const actions = document.createElement('div');
+                actions.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;';
+                const add = document.createElement('button');
+                add.type = 'button';
+                add.className = 'btn btn-soft';
+                add.textContent = 'הוסף תיאור ליומן';
+                add.addEventListener('click', () => {
+                    const text = note.value.trim();
+                    if (!text) return showToast('כתבי תיאור לפני הוספתו ליומן.', 'error');
+                    const raw = document.getElementById('raw_input');
+                    const previous = raw.value;
+                    raw.value += (raw.value && !raw.value.endsWith('\n') ? '\n' : '') + text;
+                    if (!saveDraftAutosave()) {
+                        raw.value = previous;
+                        return;
+                    }
+                    note.value = '';
+                    showToast('התיאור נוסף ליומן. לחצי על ״סדר תצפיות״ להמשך.', 'success');
+                });
+                const remove = document.createElement('button');
+                remove.type = 'button';
+                remove.className = 'btn btn-danger';
+                remove.textContent = 'הסר קובץ מהתצוגה';
+                remove.addEventListener('click', () => {
+                    if (note.value.trim() && !window.confirm('התיאור שטרם נוסף ליומן יימחק. להסיר את הקובץ?')) return;
+                    if (!isImage) media.pause();
+                    URL.revokeObjectURL(url);
+                    card.remove();
+                });
+                actions.append(add, remove);
+                card.append(name, media, status, label, actions);
+                container.appendChild(card);
+            }
+            input.value = '';
+            if (rejected) showToast('ניתן לבחור רק קובצי תמונה או וידאו מזוהים.', 'error');
+        }
+
+        function loadSampleNote() {
+            document.getElementById('raw_input').value =
+`ילד הניח קובייה על השולחן.
+ילדה הצביעה על הקובייה ואמרה "כחול".
+שני ילדים גלגלו כדור ביניהם.`;
+            if (saveDraftAutosave()) showToast('נטענה תצפית הבוקר לדוגמה.', 'info');
+        }
+
+        function escapeRegex(value) {
+            return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        }
+
+        function applyHebrewCorrections(text) {
+            const correctionData = window.VIDASS_DATA?.knowledge?.hebrewCorrections;
+            const changes = [];
+            let corrected = text || '';
+
+            (correctionData?.phraseRules || []).forEach(rule => {
+                if (corrected.includes(rule.from) && rule.from !== rule.to) {
+                    corrected = corrected.split(rule.from).join(rule.to);
+                    changes.push({ from: rule.from, to: rule.to, kind: 'ניסוח' });
+                }
+            });
+
+            Object.entries(correctionData?.exact || {}).forEach(([from, to]) => {
+                if (from === to) return;
+                const pattern = new RegExp(`(^|[^א-תA-Za-z])${escapeRegex(from)}(?=$|[^א-תA-Za-z])`, 'g');
+                if (pattern.test(corrected)) {
+                    const count = (corrected.match(pattern) || []).length;
+                    corrected = corrected.replace(pattern, (match) => match.replace(from, to));
+                    changes.push({ from, to, kind: 'כתיב', count });
+                }
+            });
+
+            return { text: corrected, changes };
+        }
+
+        function renderKnowledgeReview(result) {
+            const el = document.getElementById('knowledge-review');
+            const changes = result?.changes || [];
+            if (!changes.length) {
+                el.style.display = 'none';
+                el.innerHTML = '';
+                return;
+            }
+            el.innerHTML = `<strong>תיקוני כתיב/ניסוח שהוחלו — לבדיקה:</strong> ${changes.map(c => `״${escapeHTML(c.from)}״ ← ״${escapeHTML(c.to)}״`).join(' • ')}`;
+            el.style.display = 'block';
+        }
+
+        function organizeAndExplain(quiet = false) {
+            const raw = document.getElementById('raw_input').value || '';
+            if (!raw.trim()) { if (!quiet) showToast('נא להקליד או להקליט תיאור תצפית.', 'error'); return; }
+            const clauses = raw.split(/[\n\r]+|(?<=[.!?])\s+/).map(s => s.trim()).filter(Boolean);
+            currentState = { items: emptyItems(), social: [], rawText: raw };
+            let n = 1;
+            clauses.forEach(line => {
+                const suggestion = suggestCategory(line);
+                currentState.items[suggestion.key].push({ id: `i_${Date.now()}_${n++}`, text: line, reason: suggestion.reason, tags: suggestion.tags });
+            });
+            const saved = saveDraftAutosave();
+            renderResults();
+            updateCameraCheck();
+            if (saved && !quiet) showToast('התצפיות סודרו. בדקי את הקטגוריות והניסוחים.', 'success');
+        }
+
+        async function copyObservations() {
+            const lines = Object.entries(currentState.items).flatMap(([key, items]) =>
+                items.map(item => `פעולה: ${item.text}\nקטגוריה: ${CATEGORIES[key].title}\nלמה זה מתאים: ${item.reason || ''}`));
+            const text = [
+                `תאריך ושעה: ${document.getElementById('obs_date').value} ${document.getElementById('obs_time').value}`.trim(),
+                `קבוצה: ${AGE_LABELS[document.getElementById('age_group').value] || ''}`,
+                '', lines.join('\n\n'), '',
+                `הערת צוות 1: ${document.getElementById('note_1').value}`,
+                `הערת צוות 2: ${document.getElementById('note_2').value}`,
+                `שקיפות: ${document.getElementById('ai_disclosure').value}`
+            ].join('\n');
+            try {
+                await navigator.clipboard.writeText(text);
+                showToast('התצפיות הועתקו ל-Docs / Word', 'success');
+            } catch {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                document.body.appendChild(ta);
+                try {
+                    ta.select();
+                    if (!document.execCommand('copy')) throw new Error('Copy failed');
+                    showToast('התצפיות הועתקו ל-Docs / Word', 'success');
+                } catch {
+                    showToast('לא ניתן להעתיק את התצפיות בדפדפן.', 'error');
+                } finally {
+                    document.body.removeChild(ta);
+                }
+            }
+        }
+
+        function renderResults() {
+            const wrapper = document.getElementById('results-wrapper');
+            const container = document.getElementById('topics-container');
+            wrapper.style.display = 'flex';
+            document.getElementById('social-strip').style.display = 'none';
+            const html = Object.entries(currentState.items).flatMap(([key, items]) => items.map(item => {
+                const options = Object.entries(CATEGORIES).map(([value, category]) =>
+                    `<option value="${value}"${value === key ? ' selected' : ''}>${escapeHTML(category.title)}</option>`).join('');
+                return `<article class="entry-card" data-category="${key}" data-id="${escapeHTML(item.id)}">
+                    <label>עובדה מתועדת (לבדיקה)<textarea rows="2" class="field" oninput="editItemText(this)">${escapeHTML(item.text)}</textarea></label>
+                    <div class="wording-flags" style="font-size:13px;color:#92400e;" role="status">${wordingFlagsHtml(item.text)}</div>
+                    <label>קטגוריה<select class="field" onchange="moveItem(this)">${options}</select></label>
+                    <label>למה זה מתאים<input class="field" value="${escapeHTML(item.reason || '')}" oninput="editItemReason(this)"></label>
+                    <div class="note-box">תיוג הקשר משני: ${escapeHTML((item.tags || []).filter(tag => CATEGORIES[tag]).map(tag => CATEGORIES[tag].title).join(', ') || 'לא זוהה')}</div>
+                    <div class="note-box">${escapeHTML(ageExplanation(key, document.getElementById('age_group').value))}</div>
+                    <div class="no-print"><button onclick="removeItem(this)" class="btn btn-danger">מחק</button></div>
+                </article>`;
+            })).join('');
+            container.innerHTML = html || '<div class="card">אין רשומות להצגה.</div>';
+        }
+
+        function editItemText(input) {
+            const { category: topicKey, id } = input.closest('.entry-card').dataset;
+            const found = (currentState.items[topicKey] || []).find(i => i.id === id);
+            if (found) {
+                found.text = input.value;
+                if (found.reason === CATEGORIES[topicKey].reason) {
+                    found.reason = 'נדרשת התאמה ידנית.';
+                    input.closest('.entry-card').querySelector('input').value = found.reason;
+                }
+                input.closest('.entry-card').querySelector('.wording-flags').innerHTML = wordingFlagsHtml(input.value);
+                saveDraftAutosave();
+            }
+        }
+        function editItemReason(input) {
+            const { category: topicKey, id } = input.closest('.entry-card').dataset;
+            const found = (currentState.items[topicKey] || []).find(i => i.id === id);
+            if (found) { found.reason = input.value; saveDraftAutosave(); }
+        }
+        function moveItem(input) {
+            const { category: fromTopic, id } = input.closest('.entry-card').dataset;
+            const toTopic = input.value;
+            if (!toTopic || fromTopic === toTopic) return;
+            const list = currentState.items[fromTopic];
+            const idx = list.findIndex(i => i.id === id);
+            if (idx === -1) return;
+            const [item] = list.splice(idx, 1);
+            if (item.reason === CATEGORIES[fromTopic].reason) item.reason = 'נדרשת התאמה ידנית.';
+            currentState.items[toTopic].push(item);
+            saveDraftAutosave(); renderResults();
+        }
+        function removeItem(button) {
+            const { category: topicKey, id } = button.closest('.entry-card').dataset;
+            currentState.items[topicKey] = (currentState.items[topicKey] || []).filter(i => i.id !== id);
+            saveDraftAutosave(); renderResults();
+        }
+        function addManualBlankTopicEntry() {
+            currentState.items.environment.push({ id: `m_${Date.now()}`, text: '', reason: '' });
+            saveDraftAutosave(); renderResults();
+        }
+        function clearWorkspace() {
+            const container = document.getElementById('media-previews');
+            if ([...container.querySelectorAll('.media-note')].some(note => note.value.trim()) &&
+                !window.confirm('תיאורים שטרם נוספו ליומן יימחקו. לנקות את שטח העבודה?')) return;
+            container.querySelectorAll('.entry-card').forEach(card => {
+                const media = card.querySelector('img, video');
+                if (media.tagName === 'VIDEO') media.pause();
+                URL.revokeObjectURL(media.src);
+            });
+            container.replaceChildren();
+            document.getElementById('raw_input').value = '';
+            document.getElementById('knowledge-review').style.display = 'none';
+            currentState = { items: emptyItems(), social: [], rawText: '' };
+            document.getElementById('results-wrapper').style.display = 'none';
+            document.getElementById('social-strip').style.display = 'none';
+            saveDraftAutosave();
+        }
+
+        function getArchive() { return loadStore().archive || []; }
+        function saveCurrentObservation() {
+            if (!hasAnyItems()) return showToast('אין תיעודים לשמירה.', 'error');
+            const store = loadStore();
+            const archive = store.archive || [];
+            archive.unshift({
+                id: `obs_${Date.now()}`,
+                savedAt: new Date().toISOString(),
+                ageGroup: document.getElementById('age_group').value,
+                date: document.getElementById('obs_date').value || new Date().toISOString().slice(0, 10),
+                timeContext: document.getElementById('obs_time').value || '',
+                rawText: document.getElementById('raw_input').value,
+                items: JSON.parse(JSON.stringify(currentState.items)),
+                social: [...currentState.social]
+            });
+            store.archive = archive;
+            if (!saveStore(store)) return;
+            renderArchive();
+            showToast('התצפית נשמרה בארכיון.', 'success');
+        }
+
+        function renderArchive() {
+            const archive = getArchive();
+            document.getElementById('archive-count').textContent = archive.length;
+            const el = document.getElementById('archive-list');
+            if (!archive.length) { el.innerHTML = '<div style="font-size:14px;color:#64748b;">עדיין לא נשמרו תצפיות בארכיון.</div>'; return; }
+            el.innerHTML = archive.map(rec => {
+                const count = Object.values(normalizeState({ items: rec.items || {} }).items).reduce((s, a) => s + a.length, 0);
+                return `
+                    <div class="entry-card">
+                        <div style="font-weight:800;">${escapeHTML(rec.date)} ${rec.timeContext ? '• ' + escapeHTML(rec.timeContext) : ''}</div>
+                        <div style="font-size:13px;color:#64748b;">${escapeHTML(AGE_LABELS[rec.ageGroup] || '')} • ${count} תיעודים</div>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <button onclick="loadArchivedObservation('${rec.id}')" class="btn btn-primary" style="padding:8px 12px;font-size:13px;">טען לעריכה</button>
+                            <button onclick="deleteArchivedObservation('${rec.id}')" class="btn btn-danger" style="padding:8px 12px;font-size:13px;">מחק</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function loadArchivedObservation(id) {
+            const rec = getArchive().find(r => r.id === id);
+            if (!rec) return;
+            document.getElementById('age_group').value = rec.ageGroup || 'mixed';
+            document.getElementById('obs_date').value = rec.date || '';
+            document.getElementById('obs_time').value = rec.timeContext || '';
+            document.getElementById('raw_input').value = rec.rawText ?? Object.values(rec.items || {}).flat().map(item => item.text).join('\n');
+            currentState = normalizeState({ items: rec.items || {}, social: rec.social || [], rawText: document.getElementById('raw_input').value });
+            saveDraftAutosave(); renderResults();
+        }
+
+        function deleteArchivedObservation(id) {
+            const store = loadStore();
+            store.archive = (store.archive || []).filter(r => r.id !== id);
+            saveStore(store); renderArchive();
+        }
+
+        async function exportBackupJSON() {
+            const payload = JSON.stringify({ app: 'VIDASS', exportedAt: new Date().toISOString(), store: loadStore() }, null, 2);
+            const file = new File([payload], `vidass-backup-${new Date().toISOString().slice(0,10)}.json`, { type: 'application/json' });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                try { await navigator.share({ title: 'גיבוי VIDASS', files: [file] }); return; } catch {}
+            }
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(file);
+            a.download = file.name;
+            a.click();
+        }
+
+        function importBackupJSON(e) {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                let incoming;
+                try {
+                    const parsed = JSON.parse(reader.result);
+                    incoming = parsed?.store || parsed;
+                    const validItems = items => items && typeof items === 'object' &&
+                        !Array.isArray(items) && Object.values(items).every(list =>
+                            Array.isArray(list) && list.every(item =>
+                                item && typeof item.id === 'string' && typeof item.text === 'string'));
+                    if (!incoming || typeof incoming !== 'object' || Array.isArray(incoming) ||
+                        (!('archive' in incoming) && !('draft' in incoming) &&
+                            !(parsed.app === 'VIDASS' && parsed.store === incoming && !Object.keys(incoming).length)) ||
+                        (incoming.archive != null && !Array.isArray(incoming.archive)) ||
+                        (incoming.archive || []).some(record => !record || typeof record !== 'object' ||
+                            Array.isArray(record) || (record.items != null && !validItems(record.items)) ||
+                            (record.social != null && !Array.isArray(record.social))) ||
+                        (incoming.draft != null && (typeof incoming.draft !== 'object' || Array.isArray(incoming.draft))) ||
+                        (incoming.draft?.currentState?.items &&
+                            (!validItems(incoming.draft.currentState.items) || !Array.isArray(incoming.draft.currentState.social)))) {
+                        throw new Error('Invalid backup shape');
+                    }
+                } catch {
+                    showToast('קובץ הגיבוי אינו תקין.', 'error');
+                    return;
+                }
+                const current = loadStore();
+                const mergedArchive = [...(current.archive || [])];
+                const existingIds = new Set(mergedArchive.map(item => item.id).filter(Boolean));
+                const recordKey = item => JSON.stringify(item, (key, value) =>
+                    value && typeof value === 'object' && !Array.isArray(value)
+                        ? Object.fromEntries(Object.keys(value).sort().map(name => [name, value[name]]))
+                        : value);
+                const existingKeys = new Set(mergedArchive.filter(item => !item.id).map(recordKey));
+                for (const item of incoming.archive || []) {
+                    if (item.id) {
+                        if (existingIds.has(item.id)) continue;
+                        existingIds.add(item.id);
+                    } else {
+                        const key = recordKey(item);
+                        if (existingKeys.has(key)) continue;
+                        existingKeys.add(key);
+                    }
+                    mergedArchive.push(item);
+                }
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                        archive: mergedArchive,
+                        draft: incoming.draft || current.draft
+                    }));
+                } catch {
+                    showToast('לא ניתן לשמור את הגיבוי בדפדפן.', 'error');
+                    return;
+                }
+                window.onload();
+                showToast('הגיבוי יובא בהצלחה.', 'success');
+            };
+            reader.onerror = () => showToast('לא ניתן לקרוא את קובץ הגיבוי.', 'error');
+            reader.readAsText(file);
+            e.target.value = '';
+        }
+
+        function showToast(msg, type = 'info') {
+            const c = document.getElementById('toast-container');
+            const bg = type === 'success' ? '#047857' : type === 'error' ? '#be123c' : '#1e293b';
+            const d = document.createElement('div');
+            d.style.cssText = `background:${bg};color:#fff;padding:12px 16px;border-radius:14px;font-weight:700;font-size:14px;box-shadow:0 8px 20px rgba(0,0,0,0.18);`;
+            d.textContent = msg;
+            c.appendChild(d);
+            setTimeout(() => d.remove(), 3000);
+        }
+
+        const PROFILE_KEY = 'vidass_local_profile_v1';
+        let unlocked = false;
+        let editingProfile = false;
+        let recognition = null;
+        let activeSlide = 0;
+        let environmentURL = '';
+
+        function profile() {
+            const value = localStorage.getItem(PROFILE_KEY);
+            return value ? JSON.parse(value) : null;
+        }
+        function gateMessage(message) { document.getElementById('gate-message').textContent = message; }
+        function gateView() {
+            let saved;
+            try { saved = profile(); }
+            catch { gateMessage('לא ניתן לקרוא את הפרופיל המקומי. יש לאפס אותו או לשחזר את נתוני הדפדפן.'); saved = {}; }
+            document.getElementById('gate').hidden = unlocked;
+            document.getElementById('setup-fields').hidden = !!saved && !editingProfile;
+            document.getElementById('login-fields').hidden = !saved || editingProfile;
+            document.getElementById('passkey-login').hidden = !saved?.credential;
+        }
+        function randomBytes(length) { return crypto.getRandomValues(new Uint8Array(length)); }
+        function encodeBytes(bytes) { return btoa(String.fromCharCode(...new Uint8Array(bytes))); }
+        function decodeBytes(value) { return Uint8Array.from(atob(value), c => c.charCodeAt(0)); }
+        async function sha256(bytes) { return new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)); }
+        async function pinDigest(pin, salt) {
+            return encodeBytes(await sha256(new TextEncoder().encode(`${salt}:${pin}`)));
+        }
+        async function setupProfile() {
+            const pin = document.getElementById('new-pin').value;
+            const confirmation = document.getElementById('confirm-pin').value;
+            if ((!editingProfile || pin) && (!/^\d{4,12}$/.test(pin) || pin !== confirmation)) {
+                return gateMessage('נדרש קוד של 4–12 ספרות ואימות תואם.');
+            }
+            try {
+                if (!window.isSecureContext || !crypto.subtle) throw new Error('secure context required');
+                const previous = editingProfile ? profile() : null;
+                const salt = pin ? encodeBytes(randomBytes(16)) : previous.salt;
+                const next = {
+                    name: document.getElementById('profile-name').value.trim(),
+                    role: document.getElementById('profile-role').value.trim(),
+                    institution: document.getElementById('profile-institution').value.trim(),
+                    salt, pinHash: pin ? await pinDigest(pin, salt) : previous.pinHash,
+                    credential: previous?.credential || null
+                };
+                localStorage.setItem(PROFILE_KEY, JSON.stringify(next));
+                document.getElementById('new-pin').value = '';
+                document.getElementById('confirm-pin').value = '';
+                editingProfile = false;
+                unlocked = true;
+                gateMessage('');
+                gateView();
+            } catch {
+                gateMessage('לא ניתן לשמור פרופיל. נדרש HTTPS או localhost ואחסון מקומי זמין.');
+            }
+        }
+        async function unlockPin() {
+            try {
+                const saved = profile();
+                const pin = document.getElementById('login-pin').value;
+                if (!saved || await pinDigest(pin, saved.salt) !== saved.pinHash) return gateMessage('קוד שגוי.');
+                document.getElementById('login-pin').value = '';
+                unlocked = true;
+                gateMessage('');
+                gateView();
+            } catch { gateMessage('לא ניתן לבדוק את הקוד. נדרש HTTPS ואחסון מקומי זמין.'); }
+        }
+        function editProfile() {
+            if (!unlocked) return;
+            try {
+                const saved = profile();
+                document.getElementById('profile-name').value = saved.name || '';
+                document.getElementById('profile-role').value = saved.role || '';
+                document.getElementById('profile-institution').value = saved.institution || '';
+                document.getElementById('new-pin').value = '';
+                document.getElementById('confirm-pin').value = '';
+                editingProfile = true;
+                unlocked = false;
+                gateMessage('ניתן להשאיר את שדות הקוד ריקים כדי לשמור את הקוד הקיים.');
+                gateView();
+            } catch { showToast('לא ניתן לקרוא את הפרופיל המקומי.', 'error'); }
+        }
+        function lockDevice() {
+            if (recognition) recognition.stop();
+            editingProfile = false;
+            unlocked = false;
+            document.getElementById('login-pin').value = '';
+            gateMessage('');
+            gateView();
+        }
+        function resetProfile() {
+            if (!confirm('לאפס את הפרופיל ואת הגדרת הכניסה במכשיר זה? היומן והארכיון לא יימחקו.')) return;
+            try {
+                localStorage.removeItem(PROFILE_KEY);
+                for (const id of ['profile-name', 'profile-role', 'profile-institution', 'new-pin', 'confirm-pin', 'login-pin']) document.getElementById(id).value = '';
+                editingProfile = false;
+                unlocked = false;
+                gateMessage('');
+                gateView();
+            } catch { gateMessage('לא ניתן לאפס את הפרופיל המקומי.'); }
+        }
+        async function registerPasskey() {
+            if (!unlocked) return;
+            if (!window.PublicKeyCredential || !navigator.credentials || !window.isSecureContext) return showToast('Passkey אינו נתמך כאן; אפשר להמשיך להשתמש בקוד.', 'error');
+            try {
+                const saved = profile();
+                const credential = await navigator.credentials.create({ publicKey: {
+                    challenge: randomBytes(32),
+                    rp: { name: 'VIDASS', id: location.hostname },
+                    user: { id: randomBytes(32), name: 'vidass-local', displayName: 'VIDASS local' },
+                    pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+                    authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'preferred' },
+                    timeout: 60000, attestation: 'none'
+                } });
+                const publicKey = credential.response.getPublicKey?.();
+                const algorithm = credential.response.getPublicKeyAlgorithm?.();
+                if (!publicKey || ![-7, -257].includes(algorithm)) throw new Error('unsupported public key');
+                saved.credential = { id: encodeBytes(credential.rawId), key: encodeBytes(publicKey), algorithm };
+                localStorage.setItem(PROFILE_KEY, JSON.stringify(saved));
+                showToast('הוגדרה כניסה מקומית. קוד הגישה נשאר זמין.', 'success');
+            } catch { showToast('לא ניתן להגדיר Passkey. אפשר להשתמש בקוד הגישה.', 'error'); }
+        }
+        function derEcdsaToRaw(signature) {
+            const der = new Uint8Array(signature);
+            let i = 0;
+            if (der[i++] !== 0x30) throw new Error('invalid signature');
+            let length = der[i++];
+            if (length & 0x80) {
+                const count = length & 0x7f;
+                if (count < 1 || count > 2) throw new Error('invalid signature length');
+                length = 0;
+                for (let j = 0; j < count; j++) length = length * 256 + der[i++];
+            }
+            if (i + length !== der.length || der[i++] !== 0x02) throw new Error('invalid signature');
+            const rLength = der[i++];
+            const r = der.slice(i, i += rLength);
+            if (der[i++] !== 0x02) throw new Error('invalid signature');
+            const sLength = der[i++];
+            const s = der.slice(i, i += sLength);
+            if (i !== der.length || r.length > 33 || s.length > 33) throw new Error('invalid signature');
+            const raw = new Uint8Array(64);
+            raw.set(r.slice(-32), 32 - Math.min(r.length, 32));
+            raw.set(s.slice(-32), 64 - Math.min(s.length, 32));
+            return raw;
+        }
+        async function unlockPasskey() {
+            try {
+                const saved = profile();
+                if (!saved?.credential || !window.PublicKeyCredential || !navigator.credentials) throw new Error('not supported');
+                const challenge = randomBytes(32);
+                const assertion = await navigator.credentials.get({ publicKey: {
+                    challenge, rpId: location.hostname, userVerification: 'required',
+                    allowCredentials: [{ type: 'public-key', id: decodeBytes(saved.credential.id) }], timeout: 60000
+                } });
+                const clientBytes = new Uint8Array(assertion.response.clientDataJSON);
+                const client = JSON.parse(new TextDecoder().decode(clientBytes));
+                const expectedChallenge = encodeBytes(challenge).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+                const auth = new Uint8Array(assertion.response.authenticatorData);
+                const rpHash = await sha256(new TextEncoder().encode(location.hostname));
+                if (encodeBytes(assertion.rawId) !== saved.credential.id || client.type !== 'webauthn.get' ||
+                    client.challenge !== expectedChallenge || client.origin !== location.origin || client.crossOrigin ||
+                    auth.length < 37 || !(auth[32] & 1) || !(auth[32] & 4) ||
+                    !rpHash.every((byte, i) => auth[i] === byte)) throw new Error('invalid assertion');
+                const clientHash = await sha256(clientBytes);
+                const signed = new Uint8Array(auth.length + clientHash.length);
+                signed.set(auth); signed.set(clientHash, auth.length);
+                const ec = saved.credential.algorithm === -7;
+                const key = await crypto.subtle.importKey('spki', decodeBytes(saved.credential.key),
+                    ec ? { name: 'ECDSA', namedCurve: 'P-256' } : { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
+                const valid = await crypto.subtle.verify(ec ? { name: 'ECDSA', hash: 'SHA-256' } : 'RSASSA-PKCS1-v1_5',
+                    key, ec ? derEcdsaToRaw(assertion.response.signature) : assertion.response.signature, signed);
+                if (!valid) throw new Error('invalid signature');
+                unlocked = true;
+                gateMessage('');
+                gateView();
+            } catch { gateMessage('הכניסה הביומטרית לא הצליחה או אינה נתמכת. אפשר להיכנס בקוד.'); }
+        }
+        function updateCameraCheck() {
+            document.getElementById('camera-check').innerHTML = 'בדיקת מצלמת וידאו: ' + wordingFlagsHtml(document.getElementById('raw_input').value);
+        }
+        function toggleVoice() {
+            if (recognition) { recognition.stop(); return; }
+            const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!Speech) return showToast('זיהוי דיבור אינו נתמך בדפדפן זה.', 'error');
+            recognition = new Speech();
+            recognition.lang = 'he-IL';
+            recognition.continuous = true;
+            recognition.interimResults = false;
+            recognition.onresult = event => {
+                const raw = document.getElementById('raw_input');
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    if (event.results[i].isFinal) raw.value += (raw.value && !/\s$/.test(raw.value) ? ' ' : '') + event.results[i][0].transcript;
+                }
+                organizeAndExplain(true);
+            };
+            recognition.onerror = () => showToast('זיהוי הדיבור נכשל או שההרשאה נדחתה.', 'error');
+            recognition.onend = () => { recognition = null; document.getElementById('voice-button').textContent = 'הקלטה בעברית'; };
+            try { recognition.start(); document.getElementById('voice-button').textContent = 'עצור הקלטה'; }
+            catch { recognition = null; showToast('לא ניתן להתחיל זיהוי דיבור.', 'error'); }
+        }
+        function slideElement(title, text) {
+            const slide = document.createElement('article');
+            slide.className = 'slide';
+            const heading = document.createElement('h2');
+            heading.textContent = title;
+            const content = document.createElement('div');
+            content.className = 'slide-content';
+            content.textContent = text;
+            const footer = document.createElement('div');
+            footer.className = 'slide-footer';
+            footer.textContent = 'מבית VIDASS | עובדות ופרשנות נבדקות ידנית';
+            slide.append(heading, content, footer);
+            return slide;
+        }
+        function appendTextSlides(container, title, text) {
+            let chunk = '';
+            let lines = 1;
+            let column = 0;
+            for (const character of text) {
+                if (character !== '\n' && column === 35) { lines++; column = 0; }
+                if (lines > 10) {
+                    container.appendChild(slideElement(title, chunk));
+                    chunk = '';
+                    lines = 1;
+                    column = 0;
+                }
+                chunk += character;
+                if (character === '\n') { lines++; column = 0; }
+                else column++;
+            }
+            if (chunk) container.appendChild(slideElement(title, chunk));
+        }
+        function buildSlides() {
+            document.getElementById('slide-meta').textContent = [
+                AGE_LABELS[document.getElementById('age_group').value],
+                document.getElementById('obs_date').value, document.getElementById('obs_time').value
+            ].filter(Boolean).join(' | ');
+            const container = document.getElementById('dynamic-slides');
+            container.replaceChildren();
+            if (document.getElementById('raw_input').value.trim() && document.getElementById('raw_input').value !== currentState.rawText) {
+                container.appendChild(slideElement('שימי לב', 'התיעוד הגולמי השתנה מאז הסידור האחרון. השקופיות עשויות שלא לכלול את השינויים; חזרי ליומן וסדרי מחדש לאחר שמירת עריכות ידניות.'));
+            }
+            for (const [key, items] of Object.entries(currentState.items)) {
+                for (const item of items) {
+                    const text = `עובדה מתועדת לבדיקה:\n${item.text}\n\n${ageExplanation(key, document.getElementById('age_group').value)}`;
+                    appendTextSlides(container, CATEGORIES[key].title, text);
+                }
+            }
+            const notes = [
+                ['הערת צוות 1', document.getElementById('note_1').value],
+                ['הערת צוות 2', document.getElementById('note_2').value]
+            ].filter(([, value]) => value).map(([label, value]) => `${label}:\n${value}`).join('\n\n');
+            if (notes) appendTextSlides(container, 'רפלקציה — פרשנות אישית', notes);
+            const ethics = slideElement('אתיקה ופרטיות', 'מדיה פנימית של ילדים אינה מצורפת למצגת או ל-PDF. יש לבדוק גם את הטקסט ולוודא שאינו כולל פרטים מזהים.');
+            if (environmentURL) {
+                const image = document.createElement('img');
+                image.src = environmentURL;
+                image.alt = 'תמונת סביבה שאושרה ללא ילדים';
+                ethics.insertBefore(image, ethics.lastChild);
+            }
+            container.appendChild(ethics);
+            activeSlide = Math.min(activeSlide, document.querySelectorAll('.slide').length - 1);
+            updateSlides();
+        }
+        function updateSlides() {
+            const slides = [...document.querySelectorAll('.slide')];
+            const scale = Math.min(1, Math.max(0.1, (document.getElementById('slide-holder').clientWidth || 1280) / 1280));
+            slides.forEach((slide, i) => { slide.classList.toggle('active', i === activeSlide); slide.style.zoom = scale; });
+            document.getElementById('slide-counter').textContent = `${activeSlide + 1} מתוך ${slides.length}`;
+        }
+        function changeSlide(delta) {
+            activeSlide = Math.max(0, Math.min(document.querySelectorAll('.slide').length - 1, activeSlide + delta));
+            updateSlides();
+        }
+        function switchView(view) {
+            if (!unlocked) return;
+            const slides = view === 'slides';
+            document.querySelector('.wrap').hidden = slides;
+            document.getElementById('slides-view').hidden = !slides;
+            document.getElementById('tab-app').classList.toggle('active', !slides);
+            document.getElementById('tab-slides').classList.toggle('active', slides);
+            if (slides) buildSlides();
+        }
+        function setEnvironmentPhoto() {
+            const file = document.getElementById('environment-photo').files[0];
+            if (!file || !file.type.startsWith('image/') || !document.getElementById('environment-confirm').checked) return showToast('יש לבחור תמונה ולאשר שאינה כוללת ילדים או פרטים מזהים.', 'error');
+            if (environmentURL) URL.revokeObjectURL(environmentURL);
+            environmentURL = URL.createObjectURL(file);
+            buildSlides();
+        }
+        function removeEnvironmentPhoto() {
+            if (environmentURL) URL.revokeObjectURL(environmentURL);
+            environmentURL = '';
+            document.getElementById('environment-photo').value = '';
+            document.getElementById('environment-confirm').checked = false;
+            buildSlides();
+        }
+        function printSlides() {
+            if (!unlocked) return;
+            buildSlides();
+            document.body.classList.add('print-slides');
+            window.print();
+        }
+        window.addEventListener('afterprint', () => document.body.classList.remove('print-slides'));
+        window.addEventListener('resize', updateSlides);
+        document.getElementById('raw_input').addEventListener('input', updateCameraCheck);
+        window.addEventListener('load', () => { gateView(); updateCameraCheck(); });
+    </script>
 </body>
 </html>

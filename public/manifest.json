@@ -3,11 +3,11 @@
   "short_name": "VIDASS",
   "id": "./",
   "scope": "./",
-  "start_url": "./VIDASS - יומן שדה דיגיטלי לגיל הרך (2).html",
+  "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#f8fafc",
   "theme_color": "#4f46e5",
   "dir": "rtl",
   "lang": "he",
-  "orientation": "portrait"
+  "orientation": "any"
 }

@@ -7,7 +7,7 @@ const vm = require('node:vm');
 const root = path.join(__dirname, '..');
 const published = path.join(root, 'public');
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
-const journal = manifest.start_url.slice(2);
+const journal = 'VIDASS - יומן שדה דיגיטלי לגיל הרך (2).html';
 const expected = [
     'index.html', 'manifest.json', 'sw.js', journal,
     'data/assessments/iters_class_dap.js',
@@ -42,7 +42,9 @@ test('publication contains only current, explicitly selected site files', () => 
     const html = fs.readFileSync(path.join(published, journal), 'utf8');
     assert.doesNotMatch(html, /<script[^>]+src=["']https?:|firebase|SpeechRecognition/i);
     const index = fs.readFileSync(path.join(published, 'index.html'), 'utf8');
-    assert.match(index, new RegExp(encodeURI(journal).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\(/g, '%28').replace(/\)/g, '%29')));
+    assert.equal(manifest.start_url, './index.html');
+    assert.match(index, /id="slides-view"/);
+    assert.doesNotMatch(index, /<script[^>]+src=/i);
 });
 
 test('service worker activation does not delete unrelated caches', async () => {
@@ -53,11 +55,11 @@ test('service worker activation does not delete unrelated caches', async () => {
     vm.runInNewContext(source, {
         self: { addEventListener: (name, handler) => { handlers[name] = handler; }, clients: { claim: async () => {} } },
         caches: {
-            keys: async () => ['other-app-cache', 'vidass-field-journal-v12', 'vidass-field-journal-v13'],
+            keys: async () => ['other-app-cache', 'vidass-field-journal-v13', 'vidass-field-journal-v14'],
             delete: async name => { removed.push(name); }
         }
     });
     handlers.activate({ waitUntil: promise => { completed = promise; } });
     await completed;
-    assert.deepEqual(removed, ['vidass-field-journal-v12']);
+    assert.deepEqual(removed, ['vidass-field-journal-v13']);
 });

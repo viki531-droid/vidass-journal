@@ -1,6 +1,7 @@
-const CACHE_NAME = 'vidass-field-journal-v13';
+const CACHE_NAME = 'vidass-field-journal-v14';
 const ASSETS = [
   './',
+  './index.html',
   './VIDASS - יומן שדה דיגיטלי לגיל הרך (2).html',
   './manifest.json',
   './data/theorists/horowitz.js',
@@ -47,7 +48,7 @@ self.addEventListener('fetch', (event) => {
           return response;
         })
         .catch(() => caches.match(event.request).then((cached) =>
-          cached || caches.match('./VIDASS - יומן שדה דיגיטלי לגיל הרך (2).html')
+          cached || caches.match('./index.html')
         ))
     );
     return;

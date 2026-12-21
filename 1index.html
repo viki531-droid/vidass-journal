@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>VIDASS - יומן שדה דיגיטלי לגיל הרך</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    :root {
+      --teal: #0f766e;
+      --amber: #d97706;
+      --navy: #143642;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Heebo', sans-serif;
+      direction: rtl;
+      text-align: right;
+      background: var(--bg);
+      color: var(--navy);
+      min-height: 100vh;
+    }
+
+    /* שער גישה בסיסי (שכבת סף בלבד במאגר ציבורי של GitHub Pages) */
+    #vidass-gate {
+      position: fixed; inset: 0; z-index: 99999;
+      background: #0f172a; color: #fff;
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .gate-card {
+      background: #1e293b; border: 1px solid #334155; border-radius: 16px;
+      padding: 28px; width: 100%; max-width: 390px;
+    }
+    .gate-card input {
+      width: 100%; padding: 11px 12px; border-radius: 10px;
+      border: 1px solid #475569; background: #0f172a; color: #fff;
+      font-size: 16px; margin: 12px 0;
+    }
+    .gate-card button {
+      width: 100%; padding: 11px; border-radius: 10px; border: none;
+      background: var(--teal); color: #fff; font-weight: 700; cursor: pointer;
+    }
+
+    /* סרגל עליון */
+    #top-bar {
+      position: sticky; top: 0; z-index: 50;
+      display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+      padding: 12px 20px; background: var(--navy); color: #fff;
+    }
+    .bar-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn {
+      font-family: 'Heebo', sans-serif; font-size: 14px; font-weight: 700;
+      padding: 8px 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,.22);
+      background: rgba(255,255,255,.08); color: #fff; cursor: pointer;
+    }
+    .btn.active, .btn-teal { background: var(--teal); border-color: var(--teal); }
+    .btn-amber { background: var(--amber); border-color: var(--amber); color: #fff; }
+    .btn-light { background: #fff; color: var(--navy); border-color: var(--border); }
+
+    /* מסך הזנה */
+    #app-view { max-width: 1060px; margin: 20px auto; padding: 0 16px 40px; }
+    .panel {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 20px; margin-bottom: 16px;
+    }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 12px; }
+    label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%; font-family: 'Heebo', sans-serif; font-size: 15px;
+      padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: #fff;
+    }
+    textarea { min-height: 110px; resize: vertical; }
+    .buckets { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+    .bucket { border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: #f8fafc; }
+    .bucket h4 { color: var(--teal); margin-bottom: 6px; font-size: 15px; }
+    .badge {
+      display: inline-block; font-size: 12px; font-weight: 700;
+      padding: 3px 9px; border-radius: 999px; background: #ecfdf5; color: var(--teal);
+    }
+    .media-preview { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+    .media-preview img, .media-preview video {
+      max-height: 150px; border-radius: 10px; border: 1px solid var(--border);
+    }
+
+    /* מצגת שקופיות */
+    #slides-view { display: none; padding: 16px; }
+    #slides-nav { display: flex; justify-content: center; align-items: center; gap: 12px; margin-bottom: 12px; }
+    #slideshow-holder { display: flex; justify-content: center; overflow: hidden; }
+    #slideshow-wrapper {
+      width: 1280px; height: 720px; position: relative;
+      border-radius: 12px; overflow: hidden; background: #fff;
+      box-shadow: 0 20px 45px -12px rgb(15 23 42 / 0.22);
+    }
+    .slide-container {
+      width: 1280px; height: 720px; padding: 48px 64px;
+      position: absolute; inset: 0; display: none; flex-direction: column;
+    }
+    .slide-container.active { display: flex; }
+    [contenteditable="true"]:empty::before { content: attr(data-placeholder); color: #94a3b8; }
+    .vidass-footer {
+      margin-top: auto; padding-top: 10px; border-top: 1px solid #e2e8f0;
+      display: flex; justify-content: space-between; font-size: 13px; color: #64748b;
+    }
+
+    @media print {
+      @page { size: A4 landscape; margin: 0; }
+      #vidass-gate, #top-bar, #app-view, #slides-nav { display: none !important; }
+      #slides-view { display: block !important; padding: 0; }
+      #slideshow-wrapper { width: 100%; height: auto; box-shadow: none; zoom: 1 !important; }
+      [contenteditable="true"]:empty::before { content: ""; }
+      .slide-container {
+        display: flex !important; position: relative !important;
+        width: 297mm !important; height: 210mm !important; padding: 14mm 18mm !important;
+        page-break-after: always; break-after: page;
+      }
+      .slide-container:last-child { page-break-after: auto; break-after: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- שער גישה -->
+  <div id="vidass-gate">
+    <div class="gate-card">
+      <h2 style="font-size:22px;margin-bottom:6px;">VIDASS — אישור גישה</h2>
+      <p style="font-size:13px;color:#cbd5e1;">הזיני קוד גישה למכשיר זה.</p>
+      <input id="vidass-pin-input" type="password" inputmode="numeric" placeholder="קוד גישה" />
+      <button id="vidass-pin-btn" type="button">כניסה</button>
+      <p id="vidass-pin-msg" style="margin-top:10px;font-size:13px;color:#fca5a5;"></p>
+    </div>
+  </div>
+
+  <!-- סרגל עליון -->
+  <header id="top-bar">
+    <div class="bar-group">
+      <strong>VIDASS</strong>
+      <button id="tab-app" class="btn active" type="button">יומן והזנה (VIDASS)</button>
+      <button id="tab-slides" class="btn" type="button">מצגת ושקופיות (PDF)</button>
+    </div>
+    <div class="bar-group">
+      <button class="btn btn-teal" type="button" onclick="exportJson()">גיבוי JSON</button>
+      <label class="btn" style="margin:0;cursor:pointer;">
+        ייבוא JSON <input type="file" accept="application/json" hidden onchange="importJson(event)" />
+      </label>
+      <button class="btn btn-amber" type="button" onclick="openSlidesAndPrint()">ייצוא PDF</button>
+      <button class="btn" type="button" onclick="lockDevice()">נעל מכשיר</button>
+    </div>
+  </header>
+
+  <!-- מסך הזנה -->
+  <main id="app-view">
+    <section class="panel">
+      <h1 style="font-size:24px;margin-bottom:4px;">VIDASS - יומן שדה דיגיטלי לגיל הרך</h1>
+      <p style="color:#475569;font-size:14px;margin-bottom:14px;">הזנה, הקלטה או צילום מסדרים אוטומטית כל מקטע לקטגוריה שלו ללא שכפול.</p>
+
+      <div class="grid-3">
+        <div>
+          <label>תאריך</label>
+          <input id="f-date" type="date" />
+        </div>
+        <div>
+          <label>שעה / הקשר</label>
+          <input id="f-time" type="text" placeholder="10:00–10:30" />
+        </div>
+        <div>
+          <label>שכבת גיל</label>
+          <select id="f-age">
+            <option value="פעוטות צעירים (1–2 שנים)">פעוטות צעירים (1–2 שנים)</option>
+            <option value="כיתה מעורבת (1–3 שנים)">כיתה מעורבת (1–3 שנים)</option>
+            <option value="בוגרים (2–3+ שנים)">בוגרים (2–3+ שנים)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div>
+          <label>הערת צוות 1 (אופציונלי)</label>
+          <input id="f-staff1" type="text" placeholder="רפלקציה / הערה" />
+        </div>
+        <div>
+          <label>הערת צוות 2 (אופציונלי)</label>
+          <input id="f-staff2" type="text" placeholder="רפלקציה / הערה" />
+        </div>
+        <div>
+          <label>מדיה מקומית (תמונה / וידאו)</label>
+          <input id="f-media" type="file" accept="image/*,video/*" multiple />
+        </div>
+      </div>
+
+      <label>תיעוד חופשי מהשטח</label>
+      <textarea id="f-raw" placeholder="כתבי תיעוד חופשי, הקליטי או העלי מדיה..."></textarea>
+
+      <div class="bar-group" style="margin-top:10px;">
+        <button class="btn btn-teal" type="button" onclick="autoSortNow()">סדר אוטומטית עכשיו</button>
+        <button id="voice-btn" class="btn btn-light" type="button" onclick="toggleVoice()">הקלטה בעברית</button>
+        <span id="obj-badge" class="badge">בדיקת אובייקטיביות: ממתין לתיעוד</span>
+      </div>
+
+      <div id="media-preview" class="media-preview"></div>
+    </section>
+
+    <section class="panel">
+      <h3 style="font-size:18px;margin-bottom:10px;">סידור אוטומטי לפי נושאים (ללא שכפול)</h3>
+      <div class="buckets">
+        <div class="bucket"><h4>מוטוריקה וויסות חושי</h4><textarea id="b-motor" style="min-height:80px;"></textarea></div>
+        <div class="bucket"><h4>סביבה חינוכית ומעברים</h4><textarea id="b-env" style="min-height:80px;"></textarea></div>
+        <div class="bucket"><h4>שפה, תקשורת ואינטראקציה</h4><textarea id="b-social" style="min-height:80px;"></textarea></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- מצגת שקופיות -->
+  <section id="slides-view">
+    <div id="slides-nav">
+      <button id="prev-slide" class="btn btn-light" type="button">הקודם</button>
+      <span id="slide-counter" style="font-weight:700;"></span>
+      <button id="next-slide" class="btn btn-light" type="button">הבא</button>
+    </div>
+    <div id="slideshow-holder">
+      <div id="slideshow-wrapper">
+        <article class="slide-container active" style="background:#fff;justify-content:center;align-items:flex-start;padding:64px 80px;">
+          <p style="font-size:18px;font-weight:700;color:var(--amber);margin-bottom:12px;">יומן שדה דיגיטלי לגיל הרך | מבית VIDASS</p>
+          <h1 style="font-size:54px;font-weight:800;line-height:1.15;max-width:940px;">תיעוד תצפיות שדה: משחק, מוטוריקה וסביבה חינוכית</h1>
+          <p id="s-meta" style="font-size:22px;color:#475569;margin-top:20px;"></p>
+          <p contenteditable="true" data-placeholder="מגישות / מוסד (להוספה ידנית)" style="font-size:22px;font-weight:700;color:var(--teal);margin-top:18px;min-width:280px;"></p>
+          <div style="width:84px;height:4px;background:var(--amber);margin-top:28px;"></div>
+          <div class="vidass-footer" style="width:100%;"><span>מבית VIDASS</span><span id="s-obj"></span></div>
+        </article>
+
+        <article class="slide-container" style="background:#f8fafc;gap:16px;">
+          <h2 style="font-size:32px;font-weight:800;">ממצאים מסודרים לפי נושאים</h2>
+          <div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:18px;">
+            <strong style="color:var(--teal);">מוטוריקה וויסות חושי</strong>
+            <p id="s-motor" style="margin-top:6px;font-size:18px;line-height:1.55;"></p>
+          </div>
+          <div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:18px;">
+            <strong style="color:var(--amber);">סביבה חינוכית ומעברים</strong>
+            <p id="s-env" style="margin-top:6px;font-size:18px;line-height:1.55;"></p>
+          </div>
+          <div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:18px;">
+            <strong style="color:var(--navy);">שפה, תקשורת ואינטראקציה</strong>
+            <p id="s-social" style="margin-top:6px;font-size:18px;line-height:1.55;"></p>
+          </div>
+          <div class="vidass-footer"><span>מבית VIDASS</span><span>שקופית 2 מתוך 3</span></div>
+        </article>
+
+        <article class="slide-container" style="background:#fff;gap:16px;">
+          <h2 style="font-size:32px;font-weight:800;">רפלקציה ומדיה מקומית</h2>
+          <div style="display:flex;gap:18px;">
+            <div style="flex:1;background:#fdf2f8;border:1px solid #fbcfe8;border-radius:14px;padding:20px;">
+              <strong style="color:#be185d;">מחשבות אישיות – צוות א׳</strong>
+              <p id="s-staff1" contenteditable="true" data-placeholder="הערות צוות א׳" style="margin-top:8px;font-size:18px;"></p>
+            </div>
+            <div style="flex:1;background:#eff6ff;border:1px solid #bfdbfe;border-radius:14px;padding:20px;">
+              <strong style="color:#1d4ed8;">מחשבות אישיות – צוות ב׳</strong>
+              <p id="s-staff2" contenteditable="true" data-placeholder="הערות צוות ב׳" style="margin-top:8px;font-size:18px;"></p>
+            </div>
+          </div>
+          <div id="s-media" class="media-preview" style="margin-top:8px;"></div>
+          <div class="vidass-footer"><span>מבית VIDASS</span><span>שקופית 3 מתוך 3</span></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const STORAGE_KEY = "vidass_unified_state_v1";
+    const AUTH_KEY = "vidass_access_ok_v1";
+    // החליפי ל-SHA-256 של ה-PIN שלך (שכבת סף בלבד במאגר ציבורי)
+    const EXPECTED_HASH = "PUT_YOUR_SHA256_HASH_HERE";
+
+    let mediaItems = [];
+    let currentSlide = 0;
+
+    async function sha256Hex(text) {
+      const buf = new TextEncoder().encode(text.trim());
+      const hash = await crypto.subtle.digest("SHA-256", buf);
+      return [...new Uint8Array(hash)].map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    async function initGate() {
+      const gate = document.getElementById("vidass-gate");
+      if (EXPECTED_HASH === "PUT_YOUR_SHA256_HASH_HERE" || localStorage.getItem(AUTH_KEY) === EXPECTED_HASH) {
+        gate.style.display = "none";
+      }
+      document.getElementById("vidass-pin-btn").addEventListener("click", async () => {
+        const pin = document.getElementById("vidass-pin-input").value;
+        const digest = await sha256Hex(pin);
+        if (digest === EXPECTED_HASH) {
+          localStorage.setItem(AUTH_KEY, digest);
+          gate.style.display = "none";
+        } else {
+          document.getElementById("vidass-pin-msg").textContent = "קוד שגוי.";
+        }
+      });
+    }
+
+    function lockDevice() {
+      localStorage.removeItem(AUTH_KEY);
+      document.getElementById("vidass-gate").style.display = "flex";
+    }
+
+    function checkObjectivity(text) {
+      const subjective = ["חצוף", "עצלן", "מפונק", "מקסים", "חמוד", "מבריק", "בכוונה", "אלים"];
+      const hits = subjective.filter(w => text.includes(w));
+      return hits.length ? `פרשנות/שיפוט זוהו (${hits.join(", ")})` : "עובדתי נקי";
+    }
+
+    function autoSortNow() {
+      const raw = document.getElementById("f-raw").value || "";
+      const sentences = raw.split(/[.!?\n]+/).map(s => s.trim()).filter(Boolean);
+      const motor = [], env = [], social = [];
+
+      for (const s of sentences) {
+        if (/קפץ|הרים|אחז|הלך|רץ|זחל|יד|רגל|כדור|מגלשה|שיווי|מוטור|ויסות|סובב/.test(s)) motor.push(s);
+        else if (/חצר|כיתה|דלת|שולחן|פינה|מוקד|סיר|תיק|מנהרה|ארגז|מעבר|סביבה/.test(s)) env.push(s);
+        else social.push(s);
+      }
+
+      document.getElementById("b-motor").value = motor.join(". ");
+      document.getElementById("b-env").value = env.join(". ");
+      document.getElementById("b-social").value = social.join(". ");
+
+      const obj = checkObjectivity(raw);
+      document.getElementById("obj-badge").textContent = `בדיקת אובייקטיביות: ${obj}`;
+      syncToSlides(obj);
+      saveState();
+    }
+
+    function syncToSlides(objText) {
+      const d = document.getElementById("f-date").value || "";
+      const t = document.getElementById("f-time").value || "";
+      const a = document.getElementById("f-age").value || "";
+      document.getElementById("s-meta").textContent = [a, d && `תאריך: ${d}`, t && `שעה: ${t}`].filter(Boolean).join(" | ");
+      document.getElementById("s-motor").textContent = document.getElementById("b-motor").value || "לא הוזן תיעוד מוטורי.";
+      document.getElementById("s-env").textContent = document.getElementById("b-env").value || "לא הוזן תיעוד סביבתי.";
+      document.getElementById("s-social").textContent = document.getElementById("b-social").value || "לא הוזן תיעוד תקשורת/אינטראקציה.";
+      document.getElementById("s-staff1").textContent = document.getElementById("f-staff1").value || "";
+      document.getElementById("s-staff2").textContent = document.getElementById("f-staff2").value || "";
+      document.getElementById("s-obj").textContent = objText || checkObjectivity(document.getElementById("f-raw").value || "");
+
+      const sMedia = document.getElementById("s-media");
+      sMedia.innerHTML = "";
+      mediaItems.forEach(item => {
+        const el = document.createElement(item.type.startsWith("video/") ? "video" : "img");
+        el.src = item.url;
+        if (el.tagName === "VIDEO") el.controls = true;
+        sMedia.appendChild(el);
+      });
+    }
+
+    document.getElementById("f-raw").addEventListener("input", autoSortNow);
+    document.getElementById("f-media").addEventListener("change", (e) => {
+      mediaItems = [...e.target.files].map(f => ({ type: f.type, url: URL.createObjectURL(f) }));
+      const box = document.getElementById("media-preview");
+      box.innerHTML = "";
+      mediaItems.forEach(item => {
+        const el = document.createElement(item.type.startsWith("video/") ? "video" : "img");
+        el.src = item.url;
+        if (el.tagName === "VIDEO") el.controls = true;
+        box.appendChild(el);
+      });
+      syncToSlides();
+    });
+
+    let recognition = null;
+    function toggleVoice() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return alert("הדפדפן אינו תומך בהקלטה קולית.");
+      if (recognition) { recognition.stop(); recognition = null; return; }
+      recognition = new SR();
+      recognition.lang = "he-IL";
+      recognition.continuous = true;
+      recognition.onresult = (ev) => {
+        const transcript = [...ev.results].map(r => r[0].transcript).join(" ");
+        document.getElementById("f-raw").value = transcript;
+        autoSortNow();
+      };
+      recognition.start();
+      document.getElementById("voice-btn").textContent = "עצור הקלטה";
+    }
+
+    function switchTab(mode) {
+      document.getElementById("app-view").style.display = mode === "app" ? "block" : "none";
+      document.getElementById("slides-view").style.display = mode === "slides" ? "block" : "none";
+      document.getElementById("tab-app").classList.toggle("active", mode === "app");
+      document.getElementById("tab-slides").classList.toggle("active", mode === "slides");
+      updateScale();
+    }
+
+    document.getElementById("tab-app").addEventListener("click", () => switchTab("app"));
+    document.getElementById("tab-slides").addEventListener("click", () => { syncToSlides(); switchTab("slides"); });
+
+    const slides = document.querySelectorAll(".slide-container");
+    function updateSlidesUi() {
+      slides.forEach((s, i) => s.classList.toggle("active", i === currentSlide));
+      document.getElementById("slide-counter").textContent = `${currentSlide + 1} מתוך ${slides.length}`;
+    }
+    document.getElementById("prev-slide").addEventListener("click", () => { if (currentSlide > 0) { currentSlide--; updateSlidesUi(); } });
+    document.getElementById("next-slide").addEventListener("click", () => { if (currentSlide < slides.length - 1) { currentSlide++; updateSlidesUi(); } });
+
+    function updateScale() {
+      const wrapper = document.getElementById("slideshow-wrapper");
+      const scale = Math.min((window.innerWidth - 32) / 1280, (window.innerHeight - 140) / 720, 1);
+      wrapper.style.zoom = scale;
+    }
+
+    function openSlidesAndPrint() {
+      syncToSlides();
+      switchTab("slides");
+      setTimeout(() => window.print(), 120);
+    }
+
+    function saveState() {
+      const data = {
+        date: f-date.value, time: f-time.value, age: f-age.value,
+        staff1: f-staff1.value, staff2: f-staff2.value, raw: f-raw.value,
+        motor: b-motor.value, env: b-env.value, social: b-social.value
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function loadState() {
+      try {
+        const d = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (!d) return;
+        ["date","time","age","staff1","staff2","raw"].forEach(k => { if (d[k] !== undefined) document.getElementById("f-" + k).value = d[k]; });
+        ["motor","env","social"].forEach(k => { if (d[k] !== undefined) document.getElementById("b-" + k).value = d[k]; });
+        syncToSlides();
+      } catch {}
+    }
+
+    function exportJson() {
+      const blob = new Blob([localStorage.getItem(STORAGE_KEY) || "{}"], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "vidass-journal.json";
+      a.click();
+    }
+
+    function importJson(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      file.text().then(txt => { localStorage.setItem(STORAGE_KEY, txt); loadState(); });
+    }
+
+    initGate();
+    loadState();
+    updateSlidesUi();
+    updateScale();
+    window.addEventListener("resize", updateScale);
+  </script>
+</body>
+</html>
