@@ -136,6 +136,12 @@
                 <button onclick="loadSampleNote()" class="btn btn-soft">טען תצפית בוקר לדוגמה</button>
             </div>
 
+            <div class="note-box" role="note">
+                ניתוח הטקסט מתבצע מקומית בדפדפן. אין ניתוח Vision או OCR לתמונות ולסרטונים.
+                ב-GitHub Pages ציבורי מסך הכניסה הוא שכבה מקומית בלבד ואינו אבטחת שרת.
+                זיהוי דיבור עשוי להיעזר בשירות הדפדפן, כפי שמפורט בהמשך.
+            </div>
+
             <div class="grid-3">
                 <div>
                     <label style="display:block;font-size:13px;font-weight:700;margin-bottom:4px;">שכבת גיל בכיתה</label>
@@ -183,6 +189,11 @@
             <div id="knowledge-review" class="note-box" style="display:none;background:#f8fafc;"></div>
             <textarea id="raw_input" rows="5" oninput="saveDraftAutosave()" class="field" placeholder="כתבי מה ראית ושמעת..."></textarea>
             <div id="camera-check" class="note-box" role="status">בדיקת מצלמת וידאו: ממתינה לתיעוד.</div>
+            <div class="note-box">
+                תיקוני סיווג נשמרים ככללים מקומיים מדויקים למילים, ביטויים או משפטים, ועשויים לכלול את הטקסט שסימנת.
+                הם נשמרים במכשיר זה בלבד ואינם כלולים בגיבוי JSON.
+                <button type="button" class="btn btn-soft" onclick="clearCategoryRules()">מחיקת כללי הסיווג המקומיים</button>
+            </div>
 
             <div style="display:flex;flex-wrap:wrap;gap:10px;">
                 <button onclick="organizeAndExplain()" class="btn btn-primary" style="flex:1 1 220px;padding:14px 20px;font-size:16px;">סדר תצפיות</button>
@@ -224,11 +235,11 @@
         </div>
         <div class="note-box no-print">
             <label for="environment-photo">תמונת סביבה ללא ילדים בלבד, לפי בחירה מפורשת:</label>
-            <input id="environment-photo" type="file" accept="image/*" class="field">
+            <input id="environment-photo" type="file" accept="image/*" class="field" onchange="document.getElementById('environment-confirm').checked = false">
             <label><input id="environment-confirm" type="checkbox"> אני מאשרת שהתמונה אינה כוללת ילדים או פרטים מזהים ומותרת להצגה.</label>
             <button type="button" class="btn btn-soft" onclick="setEnvironmentPhoto()">הוספה למצגת</button>
             <button type="button" class="btn btn-soft" onclick="removeEnvironmentPhoto()">הסרת התמונה</button>
-            <p>האישור באחריותך; אין זיהוי אוטומטי של ילדים. התמונה זמנית ואינה נכללת בגיבוי JSON.</p>
+            <p>האישור נדרש מחדש לכל בחירת קובץ ובאחריותך; אין זיהוי אוטומטי של ילדים. תמונה שאושרה קודם נשארת במצגת עד להחלפתה או הסרתה. התמונה זמנית ואינה נכללת בגיבוי JSON.</p>
         </div>
         <div id="slide-holder">
             <article class="slide active">
@@ -839,12 +850,13 @@ window.VIDASS_DATA.knowledge.interpretations = {
 </script>
     <script>
         const STORAGE_KEY = 'vidass_field_journal_v1';
+        const CATEGORY_RULES_KEY = 'vidass_category_rules_v1';
         const CATEGORIES = {
             sensory: { title: 'ויסות חושי', reason: 'מתאר חוויה חושית; יש לבדוק קשר לוויסות.', keywords: ['מגע', 'מרקם', 'חושי', 'צליל חזק'] },
             grossMotor: { title: 'מוטוריקה גסה', reason: 'מתייחס לתנועה של הגוף.', keywords: ['רץ', 'רצה', 'ריצה', 'קופץ', 'קפץ', 'זוחל', 'מסתובב', 'סיבוב', 'מטפס', 'הליכה', 'הולך', 'רקע'] },
             fineMotor: { title: 'מוטוריקה עדינה', reason: 'מתייחס לשימוש בידיים או באצבעות.', keywords: ['אצבע', 'אחיזה', 'מחזיק', 'משחיל', 'מצייר', 'אוחז', 'תופס', 'מניח'] },
             language: { title: 'תקשורת ושפה', reason: 'מתייחס לאמירה או לתקשורת.', keywords: ['אמר', 'אמרה', 'אומר', 'שואל', 'שאלה', 'מדבר', 'מילה', 'סיפר', 'קראה'] },
-            social: { title: 'אינטראקציה חברתית', reason: 'מתייחס לקשר או לפעילות עם אחרים.', keywords: ['חבר', 'חברה', 'יחד', 'בתור', 'ילדים', 'ילדות', 'שיתף'] },
+            social: { title: 'אינטראקציה חברתית ורגשית', reason: 'מתייחס לקשר או לפעילות עם אחרים.', keywords: ['חבר', 'חברה', 'יחד', 'בתור', 'ילדים', 'ילדות', 'שיתף'] },
             meal: { title: 'ארוחה', reason: 'מתייחס לפעולה בהקשר של ארוחה.', keywords: ['אוכל', 'אכלה', 'אכל', 'ארוחה', 'צלחת', 'כפית', 'בקבוק', 'שתה'] },
             environment: { title: 'סביבה חינוכית ומעברים', reason: 'מתייחס למרחב או למעבר.', keywords: ['סביבה', 'כיתה', 'חצר', 'פינה', 'מדף', 'מרחב'] },
             other: { title: 'לבדיקה ידנית', reason: 'לא נמצאו מספיק סימנים לסיווג.', keywords: [] }
@@ -852,8 +864,8 @@ window.VIDASS_DATA.knowledge.interpretations = {
         const INTERPRETATION_RULES = [...(window.VIDASS_DATA?.rules?.cameraCheck?.judgmentWords || [
             { word: 'אלים', alternative: 'תארי את הפעולה הפיזית הגלויה בלבד.' },
             { word: 'מבולגן', alternative: 'צייני אילו חפצים היו פזורים ואיך השפיעו על התנועה.' }
-        ]), ...['בכוונה', 'רצה להרגיז', 'רצתה להרגיז', 'מנסה להרגיז', 'עצלן', 'עצלנית', 'מפונק', 'מפונקת', 'חצוף', 'חצופה', 'חמוד', 'חמודה', 'קינא', 'קינאה', 'פחד', 'פחדה'].map(word => ({
-            word, alternative: 'תארי את הפעולה או האמירה שנצפו, ללא ייחוס כוונה או רגש.'
+        ]), ...['בכוונה', 'רצה להרגיז', 'רצתה להרגיז', 'מנסה להרגיז', 'כדי להציק', 'רצה לפגוע', 'רצתה לפגוע', 'עשה דווקא', 'עשתה דווקא', 'מנסה לשלוט', 'עצלן', 'עצלנית', 'מפונק', 'מפונקת', 'חצוף', 'חצופה', 'חוצפה', 'אלימה', 'אלימות', 'חמוד', 'חמודה', 'קינא', 'קינאה', 'פחד', 'פחדה', 'מתוסכל', 'מתוסכלת', 'עצוב', 'עצובה'].map(word => ({
+            word, alternative: 'למשל: ״[שם בדוי] [פעולה שנראתה] ואמר/ה [מה שנשמע]״; מלאי רק פרטים שנצפו.'
         }))].map(rule => ({ word: rule.word, alt: rule.alternative || rule.alt }));
         const AGE_LABELS = {
             infants: 'תינוקות וזוחלים (3–12 חודשים)',
@@ -863,39 +875,211 @@ window.VIDASS_DATA.knowledge.interpretations = {
         };
 
         let currentState = { items: emptyItems(), social: [], rawText: '' };
+        let categoryRules = {};
+        let categoryRulesReadable = true;
 
         function emptyItems() {
             return Object.fromEntries(Object.keys(CATEGORIES).map(key => [key, []]));
         }
-        function suggestCategory(text) {
+        function quoteSpans(text) {
+            const endings = { '"': '"', '״': '״', '“': '”', '„': '”', "'": "'", '‘': '’' };
+            const insideWord = index => index > 0 && index + 1 < text.length &&
+                /[א-תA-Za-z]/.test(text[index - 1]) && /[א-תA-Za-z]/.test(text[index + 1]);
+            const spans = [];
+            for (let i = 0; i < text.length; i++) {
+                const closing = endings[text[i]];
+                if (!closing || insideWord(i)) continue;
+                let end = i + 1;
+                while (end < text.length && (text[end] !== closing || insideWord(end))) end++;
+                if (end < text.length) {
+                    spans.push([i, end]);
+                    i = end;
+                }
+            }
+            return spans;
+        }
+        function splitObservations(raw) {
+            const spans = quoteSpans(raw);
+            const clauses = [];
+            let start = 0;
+            let spanIndex = 0;
+            for (let i = 0; i < raw.length; i++) {
+                while (spanIndex < spans.length && i > spans[spanIndex][1]) spanIndex++;
+                const inQuote = spanIndex < spans.length && i >= spans[spanIndex][0] && i <= spans[spanIndex][1];
+                if (inQuote) continue;
+                const lineBreak = raw[i] === '\n' || raw[i] === '\r';
+                const sentenceEnd = '.!?'.includes(raw[i]) && (i + 1 === raw.length || /\s/.test(raw[i + 1]));
+                if (lineBreak || sentenceEnd) {
+                    const clause = raw.slice(start, lineBreak ? i : i + 1).trim();
+                    if (clause) clauses.push(clause);
+                    start = i + 1;
+                }
+            }
+            const last = raw.slice(start).trim();
+            if (last) clauses.push(last);
+            return clauses;
+        }
+        function hebrewTokens(text) {
+            return (text.normalize('NFD').replace(/[\u0591-\u05c7]/g, '').match(/[א-ת]+/g) || []);
+        }
+        function matchingTerms(tokens, terms) {
+            const prefixes = ['', 'ו', 'ב', 'ל', 'כ', 'ה', 'מ', 'ש', 'וה', 'וב', 'ול', 'וש', 'שה', 'כשה'];
+            return terms.filter(term => tokens.some(token => prefixes.some(prefix => token === prefix + term)));
+        }
+        function normalizeRuleKey(text) {
+            return text.normalize('NFD').replace(/[\u0591-\u05c7]/g, '').toLowerCase().trim().replace(/\s+/g, ' ');
+        }
+        function hasOwn(object, key) {
+            return Object.prototype.hasOwnProperty.call(object, key);
+        }
+        function loadCategoryRules() {
+            try {
+                const parsed = JSON.parse(localStorage.getItem(CATEGORY_RULES_KEY) || '{}');
+                if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) ||
+                    Object.values(parsed).some(value => !hasOwn(CATEGORIES, value))) throw new Error('Invalid rules');
+                categoryRules = parsed;
+                categoryRulesReadable = true;
+            } catch {
+                categoryRules = {};
+                categoryRulesReadable = false;
+                showToast('לא ניתן לקרוא את כללי הסיווג המקומיים; הם לא ישונו עד לתיקון או איפוס.', 'error');
+            }
+        }
+        function rememberCategoryRule(text, key) {
+            const ruleKey = normalizeRuleKey(text);
+            if (!ruleKey || !hasOwn(CATEGORIES, key)) {
+                showToast('לא ניתן לשמור כלל ללא טקסט וקטגוריה תקינים.', 'error');
+                return false;
+            }
+            if (!categoryRulesReadable) {
+                showToast('לא ניתן לשמור כלל: כללי הסיווג המקומיים אינם קריאים.', 'error');
+                return false;
+            }
+            const next = { ...categoryRules, [ruleKey]: key };
+            try {
+                localStorage.setItem(CATEGORY_RULES_KEY, JSON.stringify(next));
+                categoryRules = next;
+                return true;
+            } catch {
+                showToast('התיקון לא נשמר ככלל מקומי בדפדפן.', 'error');
+                return false;
+            }
+        }
+        function clearCategoryRules() {
+            if (!confirm('למחוק את כל כללי הסיווג המקומיים? התצפיות והארכיון לא יימחקו.')) return;
+            try {
+                localStorage.removeItem(CATEGORY_RULES_KEY);
+                categoryRules = {};
+                categoryRulesReadable = true;
+                if (hasAnyItems()) renderResults();
+                showToast('כללי הסיווג המקומיים נמחקו.', 'success');
+            } catch { showToast('לא ניתן למחוק את כללי הסיווג המקומיים.', 'error'); }
+        }
+        function scoreCategory(text, rules = categoryRules) {
             const scores = Object.fromEntries(Object.keys(CATEGORIES).map(key => [key, 0]));
             const evidence = Object.fromEntries(Object.keys(CATEGORIES).map(key => [key, []]));
-            const add = (key, weight, terms, source = text) => {
-                for (const term of terms) {
-                    if (new RegExp(`(^|[^א-ת])[ובכלמהש]?${escapeRegex(term)}(?=$|[^א-ת])`).test(source)) {
-                        scores[key] += weight;
-                        evidence[key].push(term);
-                    }
+            const spans = quoteSpans(text);
+            let outside = '';
+            let offset = 0;
+            for (const [start, end] of spans) {
+                outside += text.slice(offset, start) + ' ';
+                offset = end + 1;
+            }
+            outside += text.slice(offset);
+            const allTokens = hebrewTokens(text);
+            const actionTokens = hebrewTokens(outside);
+            const add = (key, weight, terms, tokens = actionTokens) => {
+                const matches = matchingTerms(tokens.filter(token => !hasOwn(rules, normalizeRuleKey(token))), terms);
+                if (matches.length) {
+                    scores[key] += weight;
+                    evidence[key].push(...matches);
                 }
+                return matches.length > 0;
             };
-            const spoken = /אמר|אמרה|אומר|אומרת|שאל|שאלה|סיפר|סיפרה|דיבר|דיברה|שוחח|שיחה|שיח|״|["“”]/.test(text);
-            const actionText = text.split(/[״"“”]/)[0];
-            add('language', 4, ['אמר', 'אמרה', 'אומר', 'אומרת', 'שאל', 'שאלה', 'סיפר', 'סיפרה', 'דיבר', 'דיברה', 'שוחח', 'שוחחו', 'שיחה', 'שיח', 'מילה', 'הצביע', 'הצביעה']);
-            if (spoken) scores.language += 3;
-            add('language', 5, ['יקנה', 'אקנה', 'קניתי', 'רוצה', 'הלוואי', 'נדמה', 'כאילו', 'דמיין', 'דמיינה']);
-            add('social', 3, ['יחד', 'בתור', 'תור', 'חבר', 'חברה', 'שיתף', 'שיתפה', 'המתין', 'המתינה', 'חיכה', 'חיכתה', 'ביניהם']);
-            add('fineMotor', 4, ['אחז', 'אחזה', 'אוחז', 'אוחזת', 'השחיל', 'השחילה', 'צייר', 'ציירה', 'גזר', 'גזרה', 'אצבעות', 'הניח', 'הניחה'], actionText);
-            add('grossMotor', 4, ['רץ', 'רצה', 'קפץ', 'קפצה', 'זחל', 'זחלה', 'טיפס', 'טיפסה', 'הלך', 'הלכה', 'גלגל', 'גלגלה'], actionText);
-            add('sensory', 4, ['מרקם', 'מגע', 'רעש', 'צליל', 'חושי', 'ויסות']);
+            const speech = add('language', 8, ['אמר', 'אמרה', 'אמרו', 'אומר', 'אומרת', 'שאל', 'שאלה', 'שאלו', 'שואל', 'שואלת', 'סיפר', 'סיפרה', 'סיפרו', 'דיבר', 'דיברה', 'דיברו', 'שוחח', 'שוחחו', 'שיחה', 'שיח', 'ביקש', 'ביקשה', 'ענה', 'ענתה', 'קרא', 'קראה'], actionTokens);
+            if (spans.length) { scores.language += 8; evidence.language.push('ציטוט'); }
+            const question = text.includes('?') || text.includes('？');
+            if (question) { scores.language += 6; evidence.language.push('שאלה'); }
+            add('language', 5, ['יקנה', 'אקנה', 'קניתי', 'יביא', 'אביא', 'רוצה', 'רוצים', 'הלוואי', 'נדמה', 'כאילו', 'דמיין', 'דמיינה'], allTokens);
+            add('language', 4, ['מה', 'מי', 'מתי', 'איפה', 'היכן', 'למה', 'כיצד', 'האם', 'איזה', 'איזו'], allTokens);
+            add('language', 3, ['מילה', 'מילים', 'הצביע', 'הצביעה', 'הצביעו', 'מחווה'], actionTokens);
+            add('social', 5, ['יחד', 'תור', 'חבר', 'חברה', 'חברים', 'שיתף', 'שיתפה', 'המתין', 'המתינה', 'חיכה', 'חיכתה', 'ביניהם', 'חיבק', 'חיבקה', 'ניחם', 'ניחמה', 'בכה', 'בכתה', 'חייך', 'חייכה']);
+            add('fineMotor', 5, ['אחז', 'אחזה', 'אוחז', 'אוחזת', 'השחיל', 'השחילה', 'משחיל', 'משחילה', 'צייר', 'ציירה', 'גזר', 'גזרה', 'אצבעות', 'הניח', 'הניחה']);
+            add('grossMotor', 5, ['רץ', 'רצה', 'קפץ', 'קפצה', 'זחל', 'זחלה', 'טיפס', 'טיפסה', 'הלך', 'הלכה', 'גלגל', 'גלגלה']);
+            add('sensory', 5, ['מרקם', 'מגע', 'רעש', 'צליל', 'חושי', 'ויסות', 'חול', 'רטוב']);
             add('environment', 2, ['חצר', 'כיתה', 'פינה', 'מדף', 'שולחן', 'מרחב', 'דלת']);
-            add('environment', 4, ['מעבר', 'עבר', 'עברה', 'סידור', 'סביבה', 'מוקד']);
-            add('meal', spoken ? 1 : 4, ['אכל', 'אכלה', 'שותה', 'שתה', 'שתתה', 'ארוחה', 'צלחת', 'כפית', 'גלידה', 'ממתקים']);
-            const ordered = Object.keys(scores).filter(key => key !== 'other').sort((a, b) => scores[b] - scores[a]);
-            const key = scores[ordered[0]] > 0 ? ordered[0] : 'other';
-            const tags = ordered.filter(candidate => candidate !== key && scores[candidate] >= 3);
-            const reason = key === 'other' ? CATEGORIES.other.reason :
-                `הצעה לפי הקשר (${evidence[key].join(', ') || 'אמירה מצוטטת'}); נדרשת בדיקה ידנית.`;
-            return { key, reason, tags };
+            add('environment', 5, ['מעבר', 'עבר', 'עברה', 'סידור', 'סביבה', 'מוקד']);
+            add('meal', 5, ['אכל', 'אכלה', 'אוכלת', 'אוכל', 'שותה', 'שתה', 'שתתה', 'ארוחה']);
+            add('meal', 1, ['צלחת', 'כפית', 'גלידה', 'ממתקים', 'אוכל']);
+            for (const token of new Set(allTokens)) {
+                const tokenKey = normalizeRuleKey(token);
+                const assigned = hasOwn(rules, tokenKey) ? rules[tokenKey] : null;
+                if (assigned && hasOwn(CATEGORIES, assigned)) {
+                    scores[assigned] += 5;
+                    evidence[assigned].push(token);
+                }
+            }
+            const textKey = normalizeRuleKey(text);
+            for (const [phrase, assigned] of Object.entries(rules)) {
+                if (phrase.includes(' ') && phrase !== textKey && hasOwn(CATEGORIES, assigned) &&
+                    new RegExp(`(^|[^\\p{L}\\p{N}])${escapeRegex(phrase)}(?=$|[^\\p{L}\\p{N}])`, 'u').test(textKey)) {
+                    scores[assigned] += 7;
+                    evidence[assigned].push(phrase);
+                }
+            }
+            const manual = hasOwn(rules, textKey) ? rules[textKey] : null;
+            if (manual && hasOwn(CATEGORIES, manual)) {
+                scores[manual] = Math.max(scores[manual], 5);
+            }
+            const ordered = Object.keys(scores).sort((a, b) => scores[b] - scores[a]);
+            const key = manual || (speech || spans.length || question ? 'language' : scores[ordered[0]] > 0 ? ordered[0] : 'other');
+            const tags = ordered.filter(candidate => candidate !== key && scores[candidate] >= 5);
+            const reason = manual ? 'סיווג לפי כלל מקומי שנשמר ידנית; נדרשת בדיקה.' : key === 'other' ? CATEGORIES.other.reason :
+                `הצעה לפי הקשר (${evidence[key].join(', ')}); נדרשת בדיקה ידנית.`;
+            return { key, reason, tags, scores };
+        }
+        function suggestCategory(text) {
+            return scoreCategory(text);
+        }
+        function analyzeParts(text) {
+            const spans = quoteSpans(text);
+            const observation = scoreCategory(text);
+            const parts = spans.map(([start, end]) => ({
+                text: text.slice(start, end + 1), kind: 'ציטוט', start,
+                result: scoreCategory(text.slice(start, end + 1))
+            }));
+            const tokens = [...text.matchAll(/[\p{L}\p{M}\p{N}]+/gu)];
+            const languageHeads = ['יקנה', 'אקנה', 'קניתי', 'יביא', 'אביא', 'רוצה', 'רוצים', 'הלוואי', 'כאילו'];
+            const subjects = ['אבא', 'אמא', 'סבא', 'סבתא', 'אני'];
+            tokens.forEach((token, index) => {
+                const word = token[0];
+                const start = token.index;
+                const inQuote = spans.some(([from, to]) => start > from && start < to);
+                const wordKey = normalizeRuleKey(word);
+                const manual = hasOwn(categoryRules, wordKey) ? categoryRules[wordKey] : null;
+                const result = scoreCategory(word);
+                const foodWord = matchingTerms(hebrewTokens(word), ['גלידה', 'ממתקים', 'אוכל', 'ממתק']).length > 0;
+                if (!manual && (inQuote || (observation.key === 'language' && foodWord))) {
+                    result.key = 'language';
+                    result.scores.language = Math.max(result.scores.language, 5);
+                }
+                parts.push({ text: word, kind: 'מילה', start, result });
+                if (!matchingTerms(hebrewTokens(word), languageHeads).length) return;
+                let first = index;
+                if (index && subjects.includes(normalizeRuleKey(tokens[index - 1][0])) &&
+                    /^\s+$/.test(text.slice(tokens[index - 1].index + tokens[index - 1][0].length, start))) first--;
+                let last = index;
+                while (last + 1 < tokens.length && last < index + 3 &&
+                    /^\s+$/.test(text.slice(tokens[last].index + tokens[last][0].length, tokens[last + 1].index)) &&
+                    !['fineMotor', 'grossMotor', 'sensory', 'social', 'environment'].includes(scoreCategory(tokens[last + 1][0]).key) &&
+                    spans.some(([from, to]) => tokens[last].index > from && tokens[last].index < to) ===
+                    spans.some(([from, to]) => tokens[last + 1].index > from && tokens[last + 1].index < to)) last++;
+                if (last > first) {
+                    const phrase = text.slice(tokens[first].index, tokens[last].index + tokens[last][0].length);
+                    parts.push({ text: phrase, kind: 'ביטוי', start: tokens[first].index, result: scoreCategory(phrase) });
+                }
+            });
+            return parts.sort((a, b) => a.start - b.start);
         }
         function ageExplanation(key, age) {
             const focus = {
@@ -943,7 +1127,7 @@ window.VIDASS_DATA.knowledge.interpretations = {
         }
         function wordingFlags(text) {
             return INTERPRETATION_RULES.filter(rule =>
-                new RegExp(`(^|[^א-תA-Za-z])${escapeRegex(rule.word)}(?=$|[^א-תA-Za-z])`).test(text));
+                new RegExp(`(^|[^א-תA-Za-z])[ובכלמשה]?${escapeRegex(rule.word).replace(/\s+/g, '\\s+')}(?=$|[^א-תA-Za-z])`).test(text));
         }
         function wordingFlagsHtml(text) {
             const flags = wordingFlags(text);
@@ -972,6 +1156,7 @@ window.VIDASS_DATA.knowledge.interpretations = {
         }
 
         window.onload = function() {
+            loadCategoryRules();
             const store = loadStore();
             const draft = store.draft || {};
             currentState = { items: emptyItems(), social: [], rawText: '' };
@@ -984,6 +1169,7 @@ window.VIDASS_DATA.knowledge.interpretations = {
             document.getElementById('note_2').value = draft.note2 ?? draft.noteLinoy ?? '';
             document.getElementById('ai_disclosure').value = draft.aiDisclosure || 'נעזרתי ב-VIDASS לארגון תצפיות ובדיקת עובדתיות; התיעוד והמסקנות נבדקו על ידי.';
             document.getElementById('raw_input').value = draft.rawText || '';
+            updateCameraCheck();
             if (draft.currentState?.items) {
                 currentState = normalizeState(draft.currentState);
                 if (hasAnyItems()) renderResults();
@@ -1069,6 +1255,7 @@ window.VIDASS_DATA.knowledge.interpretations = {
                         return;
                     }
                     note.value = '';
+                    updateCameraCheck();
                     showToast('התיאור נוסף ליומן. לחצי על ״סדר תצפיות״ להמשך.', 'success');
                 });
                 const remove = document.createElement('button');
@@ -1094,6 +1281,7 @@ window.VIDASS_DATA.knowledge.interpretations = {
 `ילד הניח קובייה על השולחן.
 ילדה הצביעה על הקובייה ואמרה "כחול".
 שני ילדים גלגלו כדור ביניהם.`;
+            updateCameraCheck();
             if (saveDraftAutosave()) showToast('נטענה תצפית הבוקר לדוגמה.', 'info');
         }
 
@@ -1141,7 +1329,7 @@ window.VIDASS_DATA.knowledge.interpretations = {
         function organizeAndExplain(quiet = false) {
             const raw = document.getElementById('raw_input').value || '';
             if (!raw.trim()) { if (!quiet) showToast('נא להקליד או להקליט תיאור תצפית.', 'error'); return; }
-            const clauses = raw.split(/[\n\r]+|(?<=[.!?])\s+/).map(s => s.trim()).filter(Boolean);
+            const clauses = splitObservations(raw);
             currentState = { items: emptyItems(), social: [], rawText: raw };
             let n = 1;
             clauses.forEach(line => {
@@ -1192,12 +1380,23 @@ window.VIDASS_DATA.knowledge.interpretations = {
             const html = Object.entries(currentState.items).flatMap(([key, items]) => items.map(item => {
                 const options = Object.entries(CATEGORIES).map(([value, category]) =>
                     `<option value="${value}"${value === key ? ' selected' : ''}>${escapeHTML(category.title)}</option>`).join('');
+                const shortTitles = { sensory: 'חושי', grossMotor: 'מוטוריקה גסה', fineMotor: 'מוטוריקה עדינה', language: 'שפה', social: 'חברתי/רגשי', meal: 'ארוחה', environment: 'סביבה', other: 'לבדיקה' };
+                const buttons = (handler, selected) => Object.entries(CATEGORIES).map(([value, category]) =>
+                    `<button type="button" class="btn btn-soft" data-target="${value}" onclick="${handler}(this)" aria-label="${escapeHTML(category.title)}" title="${escapeHTML(category.title)}" aria-pressed="${value === selected}" style="min-height:36px;padding:6px 9px;font-size:12px;">${escapeHTML(shortTitles[value])}</button>`).join(' ');
+                const parts = analyzeParts(item.text).map((part, index) =>
+                    `<div class="analysis-part" data-part-index="${index}" style="border-top:1px solid #e2e8f0;padding:8px 0;">
+                        <strong>${escapeHTML(part.kind)}: ״${escapeHTML(part.text)}״</strong>
+                        — ${escapeHTML(CATEGORIES[part.result.key].title)} (ניקוד ${part.result.scores[part.result.key] || 0})
+                        <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;">${buttons('correctAnalysisPart', part.result.key)}</div>
+                    </div>`).join('');
                 return `<article class="entry-card" data-category="${key}" data-id="${escapeHTML(item.id)}">
-                    <label>עובדה מתועדת (לבדיקה)<textarea rows="2" class="field" oninput="editItemText(this)">${escapeHTML(item.text)}</textarea></label>
+                    <label>עובדה מתועדת (לבדיקה)<textarea rows="2" class="field" oninput="editItemText(this)" onchange="renderResults()">${escapeHTML(item.text)}</textarea></label>
                     <div class="wording-flags" style="font-size:13px;color:#92400e;" role="status">${wordingFlagsHtml(item.text)}</div>
                     <label>קטגוריה<select class="field" onchange="moveItem(this)">${options}</select></label>
+                    <div class="no-print"><span>העברת המשפט בלחיצה:</span><div style="display:flex;flex-wrap:wrap;gap:4px;">${buttons('moveItemToCategory', key)}</div></div>
                     <label>למה זה מתאים<input class="field" value="${escapeHTML(item.reason || '')}" oninput="editItemReason(this)"></label>
-                    <div class="note-box">תיוג הקשר משני: ${escapeHTML((item.tags || []).filter(tag => CATEGORIES[tag]).map(tag => CATEGORIES[tag].title).join(', ') || 'לא זוהה')}</div>
+                    <div class="note-box secondary-tags">תיוג הקשר משני: ${escapeHTML((item.tags || []).filter(tag => tag !== key && CATEGORIES[tag]).map(tag => CATEGORIES[tag].title).join(', ') || 'לא זוהה')}</div>
+                    <details class="no-print"><summary>פירוק מילים, ביטויים וציטוטים ותיקון בלחיצה</summary>${parts || '<div>אין מילים לפירוק.</div>'}</details>
                     <div class="note-box">${escapeHTML(ageExplanation(key, document.getElementById('age_group').value))}</div>
                     <div class="no-print"><button onclick="removeItem(this)" class="btn btn-danger">מחק</button></div>
                 </article>`;
@@ -1210,10 +1409,13 @@ window.VIDASS_DATA.knowledge.interpretations = {
             const found = (currentState.items[topicKey] || []).find(i => i.id === id);
             if (found) {
                 found.text = input.value;
-                if (found.reason === CATEGORIES[topicKey].reason) {
+                if (found.reason === CATEGORIES[topicKey].reason || found.reason === CATEGORIES.other.reason || (typeof found.reason === 'string' && (found.reason.startsWith('הצעה לפי הקשר') || found.reason.startsWith('סיווג לפי כלל מקומי')))) {
                     found.reason = 'נדרשת התאמה ידנית.';
                     input.closest('.entry-card').querySelector('input').value = found.reason;
                 }
+                found.tags = [];
+                input.closest('.entry-card').querySelector('.secondary-tags').textContent = 'תיוג הקשר משני: יש לבדוק מחדש לאחר עריכה.';
+                input.closest('.entry-card').querySelectorAll('details button').forEach(button => { button.disabled = true; });
                 input.closest('.entry-card').querySelector('.wording-flags').innerHTML = wordingFlagsHtml(input.value);
                 saveDraftAutosave();
             }
@@ -1224,16 +1426,36 @@ window.VIDASS_DATA.knowledge.interpretations = {
             if (found) { found.reason = input.value; saveDraftAutosave(); }
         }
         function moveItem(input) {
-            const { category: fromTopic, id } = input.closest('.entry-card').dataset;
-            const toTopic = input.value;
+            moveItemTo(input, input.value);
+        }
+        function moveItemToCategory(button) {
+            moveItemTo(button, button.dataset.target);
+        }
+        function moveItemTo(element, toTopic) {
+            const { category: fromTopic, id } = element.closest('.entry-card').dataset;
             if (!toTopic || fromTopic === toTopic) return;
+            if (!hasOwn(CATEGORIES, toTopic)) return;
             const list = currentState.items[fromTopic];
             const idx = list.findIndex(i => i.id === id);
             if (idx === -1) return;
             const [item] = list.splice(idx, 1);
-            if (item.reason === CATEGORIES[fromTopic].reason) item.reason = 'נדרשת התאמה ידנית.';
+            const ruleSaved = rememberCategoryRule(item.text, toTopic);
+            if (item.reason === CATEGORIES[fromTopic].reason || item.reason === CATEGORIES.other.reason || (typeof item.reason === 'string' && (item.reason.startsWith('הצעה לפי הקשר') || item.reason.startsWith('סיווג לפי כלל מקומי')))) item.reason = 'נדרשת התאמה ידנית.';
             currentState.items[toTopic].push(item);
             saveDraftAutosave(); renderResults();
+            if (ruleSaved) showToast('המשפט הועבר ונשמר עבורו כלל סיווג מקומי.', 'success');
+        }
+        function correctAnalysisPart(button) {
+            const card = button.closest('.entry-card');
+            const { category, id } = card.dataset;
+            const item = (currentState.items[category] || []).find(entry => entry.id === id);
+            if (!item) return;
+            const part = analyzeParts(item.text)[Number(button.closest('.analysis-part').dataset.partIndex)];
+            if (!part || !rememberCategoryRule(part.text, button.dataset.target)) return;
+            renderResults();
+            const updated = [...document.querySelectorAll('#topics-container .entry-card')].find(entry => entry.dataset.id === id);
+            if (updated) updated.querySelector('details').open = true;
+            showToast('נשמר כלל מקומי עבור הטקסט שנבחר.', 'success');
         }
         function removeItem(button) {
             const { category: topicKey, id } = button.closest('.entry-card').dataset;
@@ -1255,6 +1477,7 @@ window.VIDASS_DATA.knowledge.interpretations = {
             });
             container.replaceChildren();
             document.getElementById('raw_input').value = '';
+            updateCameraCheck();
             document.getElementById('knowledge-review').style.display = 'none';
             currentState = { items: emptyItems(), social: [], rawText: '' };
             document.getElementById('results-wrapper').style.display = 'none';
@@ -1310,6 +1533,7 @@ window.VIDASS_DATA.knowledge.interpretations = {
             document.getElementById('obs_date').value = rec.date || '';
             document.getElementById('obs_time').value = rec.timeContext || '';
             document.getElementById('raw_input').value = rec.rawText ?? Object.values(rec.items || {}).flat().map(item => item.text).join('\n');
+            updateCameraCheck();
             currentState = normalizeState({ items: rec.items || {}, social: rec.social || [], rawText: document.getElementById('raw_input').value });
             saveDraftAutosave(); renderResults();
         }
@@ -1693,8 +1917,12 @@ window.VIDASS_DATA.knowledge.interpretations = {
         function setEnvironmentPhoto() {
             const file = document.getElementById('environment-photo').files[0];
             if (!file || !file.type.startsWith('image/') || !document.getElementById('environment-confirm').checked) return showToast('יש לבחור תמונה ולאשר שאינה כוללת ילדים או פרטים מזהים.', 'error');
+            let nextURL;
+            try { nextURL = URL.createObjectURL(file); }
+            catch { return showToast('לא ניתן לפתוח את תמונת הסביבה.', 'error'); }
             if (environmentURL) URL.revokeObjectURL(environmentURL);
-            environmentURL = URL.createObjectURL(file);
+            environmentURL = nextURL;
+            document.getElementById('environment-confirm').checked = false;
             buildSlides();
         }
         function removeEnvironmentPhoto() {
@@ -1713,7 +1941,7 @@ window.VIDASS_DATA.knowledge.interpretations = {
         window.addEventListener('afterprint', () => document.body.classList.remove('print-slides'));
         window.addEventListener('resize', updateSlides);
         document.getElementById('raw_input').addEventListener('input', updateCameraCheck);
-        window.addEventListener('load', () => { gateView(); updateCameraCheck(); });
+        window.addEventListener('load', gateView);
     </script>
 </body>
 </html>
